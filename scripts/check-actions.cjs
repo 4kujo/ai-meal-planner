@@ -8,12 +8,17 @@ const api = async (urlPath) => {
 
 (async () => {
   const wfs = await api('/repos/4kujo/ai-meal-planner/actions/workflows');
-  console.log('workflows:', wfs.total_count);
-  for (const w of wfs.workflows ?? []) {
-    console.log(' *', w.name, '|', w.path, '|', w.state);
-    const runs = await api(`/actions/workflows/${w.id}/runs?per_page=2`);
-    for (const r of runs.workflow_runs ?? []) {
-      console.log('    run:', r.status, '|', r.conclusion ?? '…', '|', r.head_branch, '|', r.created_at);
-    }
-  }
+  const custom = (wfs.workflows ?? []).find((w) => w.name === 'Deploy to GitHub Pages');
+  const runs = await api(`/repos/4kujo/ai-meal-planner/actions/workflows/${custom.id}/runs?per_page=5`);
+  const failed = (runs.workflow_runs ?? []).find((r) => r.conclusion === 'failure');
+  const jobs = await api(`/repos/4kujo/ai-meal-planner/actions/runs/${failed.id}/jobs`);
+  const job = jobs.jobs[0];
+  const logsRes = await fetch(
+    `https://api.github.com/repos/4kujo/ai-meal-planner/actions/jobs/${job.id}/logs`,
+    { headers: { Authorization: `Bearer ${TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'verify' } },
+  );
+  const text = await logsRes.text();
+  const lines = text.split('\n');
+  const errorIdx = lines.findIndex((l) => /##\[error\]|Error:/i.test(l));
+  console.log(lines.slice(Math.max(0, errorIdx - 8), Math.min(lines.length, errorIdx + 12)).join('\n'));
 })();
