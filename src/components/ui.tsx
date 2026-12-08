@@ -278,33 +278,72 @@ export function NutritionBadges({ nutrition, compact }: { nutrition: Nutrition; 
   );
 }
 
-// ---------- SmartImage (с fallback-градиентом) ----------
+// ---------- SmartImage (плейсхолдер + категорийный фолбэк) ----------
+
+function svgPlaceholder(emoji: string, label: string, loading: boolean): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${loading ? '#F1EDE3' : '#EEF7F1'}" />
+      <stop offset="1" stop-color="${loading ? '#FCFBF8' : '#F8F6F0'}" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)" />
+  <text x="200" y="140" font-size="76" text-anchor="middle" dominant-baseline="middle" opacity="${loading ? '0.55' : '0.95'}">${emoji}</text>
+  <text x="200" y="236" font-size="19" fill="#7C8F83" text-anchor="middle" font-family="sans-serif">${label}</text>
+</svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+/**
+ * Изображение с честным поведением:
+ *  - во время загрузки — нейтральный плейсхолдер с эмодзи;
+ *  - если сервер медленный (>7 с) или URL недоступен — резервное изображение
+ *    с эмодзи, соответствующим категории блюда (кухне);
+ *  - пропорции сохраняются (object-cover), растяжения нет.
+ */
 export function SmartImage({
   src,
   alt,
   className,
   emoji = '🍽️',
+  label = 'фото блюда',
 }: {
   src: string;
   alt: string;
   className?: string;
   emoji?: string;
+  label?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  if (!src || failed) {
-    return (
-      <div className={cls('flex items-center justify-center bg-gradient-to-br from-brand-100 via-cream-100 to-amber-50', className)}>
-        <span className="text-4xl opacity-80">{emoji}</span>
-      </div>
-    );
-  }
+  const [loaded, setLoaded] = useState(false);
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+    setLoaded(false);
+    setSlow(false);
+    if (!src) return;
+    const timer = setTimeout(() => setSlow(true), 7000);
+    return () => clearTimeout(timer);
+  }, [src]);
+
+  const showFallback = !src || failed || (slow && !loaded);
+  const bg = showFallback
+    ? svgPlaceholder(failed ? '🍽️' : emoji, failed ? 'фото недоступно' : label, false)
+    : svgPlaceholder(emoji, label, true);
+
   return (
     <img
       src={src}
       alt={alt}
       loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}
-      className={cls('object-cover', className)}
+      style={{ backgroundImage: `url(${bg})` }}
+      className={cls('bg-cover bg-center object-cover', className)}
     />
   );
 }
