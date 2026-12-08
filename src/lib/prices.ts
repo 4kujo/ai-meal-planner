@@ -1,84 +1,50 @@
-// ============ Демо-цены магазинов и оптимизатор корзины ============
-// ВАЖНО: это ДЕМО-данные. Цены — усреднённые ориентиры розницы РФ и НЕ являются
-// актуальными каталогами магазинов. В интерфейсе они помечаются как «ДЕМО».
-// Для реальных данных предусмотрен интерфейс StorePriceProvider (см. README):
-// серверная функция (Supabase Edge Function) проксирует официальные API магазинов.
+// ============ Расчёт стоимости корзин и сравнение магазинов ============
+//
+// Правильный алгоритм (по требованиям):
+//   1. Для каждого продукта из списка покупок определяем необходимое количество.
+//   2. Находим товар в каталоге (с учётом характеристик: жирность, сорт и т. п.).
+//   3. Для упаковочных товаров определяем размер упаковки в магазине.
+//   4. Количество упаковок = ceil(нужно / размер упаковки) — округление ВВЕРХ,
+//      цена упаковки НЕ делится на граммы.
+//   5. Стоимость покупки = упаковки × цена упаковки (для весовых — вес × цена/кг).
+//   6. Итог корзины = сумма стоимостей доступных товаров.
+//
+// Честность данных:
+//   - Если товара нет — «Нет в наличии» (не считается в сумме).
+//   - Если цены нет — «Нет данных» (не считается в сумме).
+//   - Магазин не признаётся лидером, если в нём отсутствуют товары.
+//   - Аналоги явно помечаются.
+//   - Демо-каталог помечается «ДЕМО» с датой обновления; реальные данные
+//     приходят через StorePriceProvider (серверный прокси к API магазинов).
 
 import type {
   AllocationLine,
   ComparisonResult,
-  IngredientCategoryId,
+  OfferStatus,
   ShoppingItem,
   StoreBasket,
   StoreId,
   StoreProductOffer,
 } from './types';
 import { STORES } from './types';
-import { hashString, mulberry32, seededRange } from './seed';
+import { seededRange } from './seed';
 import { normalizeName } from './format';
-import { unitToGrams } from './nutrition';
+import {
+  ANALOGS,
+  CATALOG,
+  DEMO_CATALOG_UPDATED_AT,
+  STORE_MISSING,
+  STORE_NO_PRICE,
+  findCatalogEntry,
+  packSizeInStore,
+  toBaseMeasure,
+  type CatalogProduct,
+} from './catalog';
 
-/** Базовая демо-цена, ₽ за кг */
-export const BASE_PRICES: Record<string, number> = {
-  // Мясо и птица
-  'говядина': 649, 'свинина': 429, 'баранина': 799, 'фарш говяжий': 499, 'фарш свиной': 379,
-  'бекон': 649, 'ветчина': 599, 'колбаса': 549,
-  'куриное филе': 349, 'куриные бёдра': 279, 'куриные голени': 239, 'целая курица': 219,
-  'филе индейки': 549, 'утка': 599,
-  // Рыба и морепродукты
-  'лосось': 1299, 'тунец': 799, 'тунец консервированный': 1199, 'треска': 449, 'минтай': 279,
-  'скумбрия': 329, 'сельдь': 349, 'форель': 899, 'горбуша': 399,
-  'креветки': 899, 'кальмары': 549, 'мидии': 699,
-  // Овощи
-  'картофель': 59, 'лук репчатый': 49, 'лук зелёный': 299, 'чеснок': 299, 'морковь': 59,
-  'помидоры': 199, 'огурцы': 159, 'перец болгарский': 199, 'капуста белокочанная': 59,
-  'брокколи': 249, 'цветная капуста': 199, 'кабачки': 149, 'баклажаны': 169, 'шпинат': 349,
-  'руккола': 499, 'салат листовой': 399, 'грибы шампиньоны': 349, 'кукуруза консервированная': 249,
-  'свёкла': 49, 'тыква': 79, 'зелёный горошек': 249, 'зелёная фасоль': 299, 'имбирь': 399,
-  'сельдерей': 199, 'редис': 149, 'батат': 199, 'пекинская капуста': 129, 'спаржа': 699,
-  // Фрукты
-  'лимоны': 149, 'лаймы': 299, 'апельсины': 149, 'яблоки': 119, 'бананы': 129, 'авокадо': 549,
-  'клубника': 449, 'виноград': 249, 'гранат': 249, 'черника': 799, 'малина': 899, 'изюм': 299, 'курага': 599,
-  // Молочные продукты
-  'молоко': 89, 'кефир': 89, 'сметана': 249, 'творог': 349, 'йогурт натуральный': 199,
-  'сыр твёрдый': 799, 'сыр моцарелла': 699, 'сыр фета': 649, 'сыр адыгейский': 449, 'пармезан': 1499,
-  'сливки': 299, 'сливочное масло': 899, 'сгущённое молоко': 299, 'ряженка': 99, 'брынза': 549,
-  'яйца': 239,
-  // Крупы
-  'рис': 99, 'гречка': 119, 'овсяные хлопья': 99, 'спагетти': 129, 'макароны': 119,
-  'мука пшеничная': 69, 'сахар': 79, 'сахар коричневый': 199, 'пшено': 79, 'перловка': 59,
-  'булгур': 199, 'киноа': 599, 'панировочные сухари': 199, 'лапша': 249, 'манная крупа': 69,
-  // Бобовые и орехи
-  'фасоль красная': 199, 'фасоль белая': 199, 'нут': 249, 'чечевица': 199, 'горох': 99,
-  'грецкие орехи': 899, 'миндаль': 999, 'арахис': 399, 'кешью': 1099, 'кунжут': 399,
-  'семечки подсолнечника': 199, 'фундук': 999, 'семена льна': 249,
-  // Специи
-  'соль': 29, 'перец чёрный молотый': 1299, 'паприка': 299, 'куркума': 299, 'кориандр молотый': 199,
-  'зира': 249, 'хмели-сунели': 399, 'уцхо-сунели': 399, 'лавровый лист': 199, 'орегано': 299,
-  'корица': 299, 'ванильный сахар': 399, 'петрушка': 199, 'укроп': 199, 'кинза': 249,
-  'базилик свежий': 399, 'мята': 299, 'розмарин': 499, 'тимьян': 499,
-  // Масла
-  'оливковое масло': 999, 'подсолнечное масло': 149, 'кунжутное масло': 899,
-  // Соусы
-  'томатная паста': 349, 'кетчуп': 249, 'майонез': 299, 'соевый соус': 399, 'мёд': 499,
-  'горчица': 299, 'уксус': 149, 'соус терияки': 699, 'рыбный соус': 599, 'кокосовое молоко': 499,
-  'томаты консервированные': 249, 'хрен': 199, 'вустерский соус': 499, 'кленовый сироп': 999,
-  // Выпечка
-  'хлеб': 99, 'хлеб тостовый': 129, 'лаваш': 199, 'тортилья': 299, 'булочки': 249, 'батон': 79,
-  // Прочее
-  'шоколад': 899, 'какао-порошок': 699, 'желатин': 899, 'дрожжи': 499, 'разрыхлитель': 399,
-  'чай': 699, 'кофе': 999, 'тофу': 399, 'сыр рикотта': 899, 'сыр сулугуни': 699,
-  'творожный сыр': 599, 'фило тесто': 449, 'вино красное сухое': 599,
-};
+// ---------------------------------------------------------------------------
+// Демо-цены конкретного магазина (ориентиры; в UI помечаются как ДЕМО)
+// ---------------------------------------------------------------------------
 
-/** Фолбэк-цены по категориям, ₽/кг */
-const CATEGORY_PRICE_FALLBACK: Record<IngredientCategoryId, number> = {
-  meat: 549, poultry: 319, fish: 449, seafood: 749, vegetables: 149, fruits: 199, dairy: 299,
-  eggs: 239, grains: 119, legumes: 199, nuts: 799, spices: 349, oils: 449, sauces: 349,
-  bakery: 199, beverages: 599, other: 399,
-};
-
-/** Множители цен магазинов (демо-профиль: Чижик — дискаунтер) */
 export const STORE_MULTIPLIERS: Record<StoreId, number> = {
   pyaterochka: 1.0,
   magnit: 1.045,
@@ -86,153 +52,210 @@ export const STORE_MULTIPLIERS: Record<StoreId, number> = {
   chizhik: 0.87,
 };
 
-/** Аналоги, предлагаемые при отсутствии товара */
-export const ANALOGS: Record<string, string> = {
-  'пармезан': 'сыр твёрдый',
-  'сыр рикотта': 'творог',
-  'сыр фета': 'сыр адыгейский',
-  'сыр сулугуни': 'сыр адыгейский',
-  'кинза': 'петрушка',
-  'лосось': 'форель',
-  'руккола': 'салат листовой',
-  'булгур': 'гречка',
-  'киноа': 'гречка',
-  'соус терияки': 'соевый соус',
-  'кокосовое молоко': 'сливки',
-  'батат': 'картофель',
-  'халапеньо': 'перец болгарский',
-  'рисовый уксус': 'уксус',
-  'мисо-паста': 'соевый соус',
-  'соя и тофу': 'сыр адыгейский',
-  'филе индейки': 'куриное филе',
-  'минтай': 'треска',
-  'спаржа': 'зелёная фасоль',
-  'кленовый сироп': 'мёд',
-};
-
-/** Базовая цена за кг для продукта (демо) */
-export function basePricePerKg(name: string, category: IngredientCategoryId): number {
-  const found = Object.entries(BASE_PRICES).find(([k]) => normalizeName(k) === normalizeName(name));
-  if (found) return found[1];
-  const n = normalizeName(name);
-  for (const [k, v] of Object.entries(BASE_PRICES)) {
-    if (n.includes(k) || k.includes(n)) return v;
-  }
-  return CATEGORY_PRICE_FALLBACK[category] ?? 399;
+/** Демо-цена товара в магазине: за упаковку (pack) или за кг (weight) */
+function demoStoreUnitPrice(storeId: StoreId, entry: CatalogProduct): number {
+  const jitter = seededRange(`price:${storeId}:${entry.id}`, 0.96, 1.04);
+  return Math.max(1, Math.round(entry.demoPrice * STORE_MULTIPLIERS[storeId] * jitter));
 }
 
-export function storePricePerKg(storeId: StoreId, name: string, category: IngredientCategoryId): number {
-  const base = basePricePerKg(name, category);
-  const jitter = seededRange(`${storeId}:${normalizeName(name)}`, 0.94, 1.06);
-  return Math.round(base * STORE_MULTIPLIERS[storeId] * jitter);
+/** Упаковка товара в магазине */
+function packFor(storeId: StoreId, entry: CatalogProduct): { packSize: number; packUnit: 'г' | 'мл' | 'шт' } | null {
+  return packSizeInStore(entry, storeId);
 }
 
-/** Вероятность отсутствия товара в магазине (демо: у Чижика уже ассортимент) */
-function missingProbability(storeId: StoreId, category: IngredientCategoryId): number {
-  if (storeId === 'chizhik') {
-    if (category === 'seafood' || category === 'fish') return 0.34;
-    if (category === 'spices' || category === 'nuts' || category === 'beverages') return 0.26;
-    return 0.14;
-  }
-  if (storeId === 'magnit') return category === 'seafood' ? 0.1 : 0.03;
-  if (storeId === 'pyaterochka') return category === 'seafood' ? 0.08 : 0.02;
-  return 0.01;
+export function isProductMissing(storeId: StoreId, entry: CatalogProduct): boolean {
+  return (STORE_MISSING[storeId] ?? []).includes(normalizeName(entry.name));
 }
 
-export function isInStock(storeId: StoreId, name: string, category: IngredientCategoryId): boolean {
-  const rng = mulberry32(hashString(`stock:${storeId}:${normalizeName(name)}`));
-  return rng() >= missingProbability(storeId, category);
+export function isProductNoPrice(storeId: StoreId, entry: CatalogProduct): boolean {
+  return (STORE_NO_PRICE[storeId] ?? []).includes(normalizeName(entry.name));
 }
 
-/** Оценка стоимости количества продукта в магазине (демо) */
-export function estimateItemPrice(
-  storeId: StoreId,
-  name: string,
-  category: IngredientCategoryId,
-  quantity: number,
-  unit: string,
-): number {
-  const grams = unitToGrams(quantity, unit, category, name);
-  const perKg = storePricePerKg(storeId, name, category);
-  return Math.max(1, Math.round((grams / 1000) * perKg));
-}
-
-/** Оценка стоимости всего блюда по базовым ценам (для карточки рецепта) */
-export function estimateRecipeCost(
-  ingredients: { name: string; category: IngredientCategoryId; quantity: number; unit: string }[],
-): number {
-  let total = 0;
-  for (const ing of ingredients) {
-    const grams = unitToGrams(ing.quantity, ing.unit, ing.category, ing.name);
-    total += (grams / 1000) * basePricePerKg(ing.name, ing.category);
-  }
-  return Math.round(total);
+/** Аналог для товара (по каталогу), если он есть */
+export function analogFor(entry: CatalogProduct): CatalogProduct | null {
+  const analogName = ANALOGS[normalizeName(entry.name)];
+  if (!analogName) return null;
+  return findCatalogEntry(analogName, entry.category);
 }
 
 // ---------------------------------------------------------------------------
-// Корзины магазинов
+// Расчёт количества упаковок и стоимости
+// ---------------------------------------------------------------------------
+
+export interface PackMath {
+  kind: 'weight' | 'pack';
+  packSize: number | null;
+  packUnit: string | null;
+  packsNeeded: number | null;
+  neededInPackUnits: number;
+  totalCost: number;
+  pricePerPack: number | null;
+  pricePerKg: number | null;
+}
+
+/**
+ * Ключевая функция: сколько упаковок нужно и сколько это стоит.
+ * Для упаковочных товаров: packsNeeded = ceil(нужно / размер упаковки),
+ * стоимость = packsNeeded × цена упаковки (цена за грамм НЕ используется).
+ */
+export function calculatePurchase(
+  entry: CatalogProduct,
+  pack: { packSize: number; packUnit: 'г' | 'мл' | 'шт' } | null,
+  needed: { value: number; unit: 'г' | 'мл' | 'шт' },
+  unitPrice: number,
+): PackMath {
+  if (entry.kind === 'weight' || !pack) {
+    // Весовой товар: стоимость = вес × цена/кг
+    let grams = needed.value;
+    if (needed.unit === 'мл') grams = needed.value; // плотность ~1
+    if (needed.unit === 'шт') grams = needed.value * 80; // грубая оценка для штук
+    const cost = Math.round((grams / 1000) * unitPrice * 100) / 100;
+    return {
+      kind: 'weight',
+      packSize: null,
+      packUnit: null,
+      packsNeeded: null,
+      neededInPackUnits: grams,
+      totalCost: cost,
+      pricePerPack: null,
+      pricePerKg: unitPrice,
+    };
+  }
+
+  // Упаковочный товар: переводим «нужно» в единицы упаковки
+  let neededInPackUnits: number;
+  if (needed.unit === pack.packUnit) {
+    neededInPackUnits = needed.value;
+  } else if (needed.unit === 'шт') {
+    // штуки → вес/объём упаковки (грубая оценка для продуктов, где так бывает)
+    neededInPackUnits = needed.value * 80;
+  } else {
+    // г ↔ мл (плотность ~1 для молочки/жидкостей)
+    neededInPackUnits = needed.value;
+  }
+  const packsNeeded = Math.ceil(neededInPackUnits / pack.packSize);
+  const totalCost = Math.round(packsNeeded * unitPrice * 100) / 100;
+  return {
+    kind: 'pack',
+    packSize: pack.packSize,
+    packUnit: pack.packUnit,
+    packsNeeded,
+    neededInPackUnits,
+    totalCost,
+    pricePerPack: unitPrice,
+    pricePerKg: null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Офферы магазинов
 // ---------------------------------------------------------------------------
 
 export interface BasketInputItem {
   name: string;
-  category: IngredientCategoryId;
+  category: ShoppingItem['category'];
   quantity: number;
   unit: string;
 }
 
+function makeOffer(
+  storeId: StoreId,
+  item: BasketInputItem,
+  entry: CatalogProduct,
+  needed: { value: number; unit: 'г' | 'мл' | 'шт' },
+  pack: { packSize: number; packUnit: 'г' | 'мл' | 'шт' } | null,
+  unitPrice: number,
+  status: OfferStatus,
+  analogOf?: string,
+): StoreProductOffer {
+  const math = calculatePurchase(entry, pack, needed, unitPrice);
+  return {
+    productName: item.name,
+    catalogName: entry.name,
+    status,
+    analogOf,
+    attributes: entry.attributes ?? [],
+    brand: entry.brand ?? null,
+    kind: math.kind,
+    neededAmount: needed.value,
+    neededUnit: needed.unit,
+    packSize: math.packSize,
+    packUnit: math.packUnit,
+    packsNeeded: math.packsNeeded,
+    pricePerPack: math.pricePerPack,
+    pricePerKg: math.pricePerKg,
+    totalCost: math.totalCost,
+  };
+}
+
 function offerFor(storeId: StoreId, item: BasketInputItem): StoreProductOffer {
-  const inStock = isInStock(storeId, item.name, item.category);
-  if (!inStock) {
-    const analog = ANALOGS[normalizeName(item.name)];
-    if (analog) {
-      const price = estimateItemPrice(storeId, analog, item.category, item.quantity, item.unit);
-      return {
-        productName: item.name,
-        qty: item.quantity,
-        unit: item.unit,
-        inStock: false,
-        price,
-        pricePerUnit: storePricePerKg(storeId, analog, item.category),
-        unitLabel: '₽/кг',
-        isAnalog: true,
-        analogOf: analog,
-      };
+  const needed = toBaseMeasure(item.quantity, item.unit, item.category, item.name);
+  const entry = findCatalogEntry(item.name, item.category);
+
+  if (isProductMissing(storeId, entry)) {
+    // Пробуем предложить аналог
+    const analog = analogFor(entry);
+    if (analog && !isProductMissing(storeId, analog) && !isProductNoPrice(storeId, analog)) {
+      const pack = packFor(storeId, analog);
+      const unitPrice = demoStoreUnitPrice(storeId, analog);
+      return makeOffer(storeId, item, analog, needed, pack, unitPrice, 'analog', entry.name);
     }
     return {
       productName: item.name,
-      qty: item.quantity,
-      unit: item.unit,
-      inStock: false,
-      price: null,
-      pricePerUnit: storePricePerKg(storeId, item.name, item.category),
-      unitLabel: '₽/кг',
-      isAnalog: false,
+      catalogName: entry.name,
+      status: 'missing',
+      attributes: entry.attributes ?? [],
+      brand: entry.brand ?? null,
+      kind: entry.kind,
+      neededAmount: needed.value,
+      neededUnit: needed.unit,
+      packSize: null,
+      packUnit: null,
+      packsNeeded: null,
+      pricePerPack: null,
+      pricePerKg: null,
+      totalCost: null,
     };
   }
-  const price = estimateItemPrice(storeId, item.name, item.category, item.quantity, item.unit);
-  return {
-    productName: item.name,
-    qty: item.quantity,
-    unit: item.unit,
-    inStock: true,
-    price,
-    pricePerUnit: storePricePerKg(storeId, item.name, item.category),
-    unitLabel: '₽/кг',
-    isAnalog: false,
-  };
+
+  if (isProductNoPrice(storeId, entry)) {
+    return {
+      productName: item.name,
+      catalogName: entry.name,
+      status: 'no-price',
+      attributes: entry.attributes ?? [],
+      brand: entry.brand ?? null,
+      kind: entry.kind,
+      neededAmount: needed.value,
+      neededUnit: needed.unit,
+      packSize: null,
+      packUnit: null,
+      packsNeeded: null,
+      pricePerPack: null,
+      pricePerKg: null,
+      totalCost: null,
+    };
+  }
+
+  const pack = packFor(storeId, entry);
+  const unitPrice = demoStoreUnitPrice(storeId, entry);
+  return makeOffer(storeId, item, entry, needed, pack, unitPrice, 'ok');
 }
 
 export function buildStoreBasket(storeId: StoreId, items: BasketInputItem[]): StoreBasket {
   const offers = items.map((i) => offerFor(storeId, i));
-  const total = offers.reduce((s, o) => s + (o.price ?? 0), 0);
-  const missingCount = offers.filter((o) => !o.inStock && !o.isAnalog).length;
+  const total = offers.reduce((s, o) => s + (o.totalCost ?? 0), 0);
+  const missingCount = offers.filter((o) => o.status === 'missing').length;
+  const noPriceCount = offers.filter((o) => o.status === 'no-price').length;
   return {
     storeId,
     offers,
-    total,
+    total: Math.round(total * 100) / 100,
     missingCount,
-    allInStock: missingCount === 0,
+    noPriceCount,
+    allInStock: missingCount === 0 && noPriceCount === 0,
     savingsVsBest: 0,
+    savingsPercent: 0,
     dataSource: 'demo',
   };
 }
@@ -240,8 +263,18 @@ export function buildStoreBasket(storeId: StoreId, items: BasketInputItem[]): St
 /** Режим «одна корзина в одном магазине» */
 export function compareSingleStore(items: BasketInputItem[]): StoreBasket[] {
   const baskets = STORES.map((s) => buildStoreBasket(s.id, items));
-  const bestTotal = Math.min(...baskets.map((b) => b.total));
-  for (const b of baskets) b.savingsVsBest = Math.max(0, b.total - bestTotal);
+  // Лидер — только среди магазинов с полным наличием и ценами
+  const complete = baskets.filter((b) => b.allInStock);
+  const bestTotal = Math.min(...complete.map((b) => b.total));
+  for (const b of baskets) {
+    if (complete.length > 0 && b.allInStock) {
+      b.savingsVsBest = Math.max(0, Math.round((b.total - bestTotal) * 100) / 100);
+      b.savingsPercent = b.total > 0 ? Math.round((b.savingsVsBest / b.total) * 1000) / 10 : 0;
+    } else {
+      b.savingsVsBest = 0;
+      b.savingsPercent = 0;
+    }
+  }
   return baskets;
 }
 
@@ -262,20 +295,23 @@ export interface SplitResult {
 /** Режим «максимальная экономия»: точный перебор подмножеств магазинов */
 export function optimizeSplit(items: BasketInputItem[], opts: SplitOptions): SplitResult {
   const storeIds = STORES.map((s) => s.id);
-  const perStore: Record<string, { storeId: StoreId; price: number | null; isAnalog: boolean; analog?: string }>[] = items.map(
+
+  // Для каждого продукта: цены покупки в каждом магазине (только ok/analog)
+  const perItem: { offers: Partial<Record<StoreId, StoreProductOffer>>; fallbackCost: number }[] = items.map(
     (item) => {
-      const row: Record<string, { storeId: StoreId; price: number | null; isAnalog: boolean; analog?: string }> = {};
+      const offers: Partial<Record<StoreId, StoreProductOffer>> = {};
       for (const sid of storeIds) {
         const o = offerFor(sid, item);
-        if (o.price !== null) {
-          row[sid] = { storeId: sid, price: o.price, isAnalog: o.isAnalog, analog: o.analogOf };
-        }
+        if ((o.status === 'ok' || o.status === 'analog') && o.totalCost !== null) offers[sid] = o;
       }
-      return row;
+      const costs = Object.values(offers)
+        .map((o) => o?.totalCost ?? 0)
+        .filter((c) => c > 0);
+      const fallbackCost = costs.length ? Math.max(...costs) * 2 : 0;
+      return { offers, fallbackCost };
     },
   );
 
-  // Перебор всех непустых подмножеств магазинов (до maxStores)
   const subsets: StoreId[][] = [];
   const total = 1 << storeIds.length;
   for (let mask = 1; mask < total; mask++) {
@@ -286,72 +322,140 @@ export function optimizeSplit(items: BasketInputItem[], opts: SplitOptions): Spl
   let best: { cost: number; subset: StoreId[] } | null = null;
   for (const subset of subsets) {
     let cost = 0;
-    for (const row of perStore) {
-      const available = subset.map((sid) => row[sid]).filter(Boolean) as { price: number }[];
+    for (const pi of perItem) {
+      const available = subset.map((sid) => pi.offers[sid]).filter(Boolean) as StoreProductOffer[];
       if (available.length > 0) {
-        cost += Math.min(...available.map((a) => a.price));
+        cost += Math.min(...available.map((o) => o.totalCost ?? Infinity));
       } else {
         // Товара нет ни в одном магазине подмножества — штраф, чтобы
-        // оптимизатор предпочитал подмножества с полным покрытием
-        const any = Object.values(row).filter(Boolean) as { price: number }[];
-        if (any.length > 0) cost += Math.max(...any.map((a) => a.price)) * 1.5;
+        // оптимизатор выбирал подмножества с полным покрытием
+        cost += pi.fallbackCost;
       }
     }
     cost += opts.extraCostPerStore * Math.max(0, subset.length - 1);
     if (!best || cost < best.cost) best = { cost, subset };
   }
-
   if (!best) best = { cost: 0, subset: [storeIds[0]] };
 
   const allocation: AllocationLine[] = items.map((item, idx) => {
-    const row = perStore[idx];
-    const candidates = best!.subset
-      .map((sid) => ({ sid, ...row[sid] }))
-      .filter((c) => c.price !== null && c.price !== undefined)
-      .sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+    const pi = perItem[idx];
+    const candidates = (best!.subset
+      .map((sid) => ({ sid, offer: pi.offers[sid] }))
+      .filter((c): c is { sid: StoreId; offer: StoreProductOffer } => Boolean(c.offer))
+      .sort((a, b) => (a.offer.totalCost ?? Infinity) - (b.offer.totalCost ?? Infinity)));
     const chosen = candidates[0];
     if (!chosen) {
-      // Нет наличия в выбранных магазинах — берём самый дешёвый из остальных
-      const fallback = Object.values(row)
-        .sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity))[0];
+      // В выбранных магазинах нет — берём самый дешёвый из всех остальных
+      const fallback = (Object.entries(pi.offers) as [StoreId, StoreProductOffer | undefined][])
+        .filter((e): e is [StoreId, StoreProductOffer] => Boolean(e[1]))
+        .sort((a, b) => (a[1].totalCost ?? Infinity) - (b[1].totalCost ?? Infinity))[0];
+      const sid = fallback?.[0] ?? best!.subset[0];
+      const offer = fallback?.[1];
       return {
-        storeId: fallback ? fallback.storeId : best!.subset[0],
+        storeId: sid,
         productName: item.name,
-        qty: item.quantity,
-        unit: item.unit,
-        price: fallback?.price ?? 0,
-        isAnalog: fallback?.isAnalog ?? false,
+        catalogName: offer?.catalogName ?? item.name,
+        attributes: offer?.attributes ?? [],
+        kind: offer?.kind ?? 'weight',
+        packsNeeded: offer?.packsNeeded ?? null,
+        packSize: offer?.packSize ?? null,
+        packUnit: offer?.packUnit ?? null,
+        neededAmount: offer?.neededAmount ?? 0,
+        neededUnit: offer?.neededUnit ?? '',
+        price: offer?.totalCost ?? 0,
+        isAnalog: offer?.status === 'analog',
       };
     }
     return {
       storeId: chosen.sid,
       productName: item.name,
-      qty: item.quantity,
-      unit: item.unit,
-      price: chosen.price ?? 0,
-      isAnalog: chosen.isAnalog,
+      catalogName: chosen.offer.catalogName,
+      attributes: chosen.offer.attributes,
+      kind: chosen.offer.kind,
+      packsNeeded: chosen.offer.packsNeeded,
+      packSize: chosen.offer.packSize,
+      packUnit: chosen.offer.packUnit,
+      neededAmount: chosen.offer.neededAmount,
+      neededUnit: chosen.offer.neededUnit,
+      price: chosen.offer.totalCost ?? 0,
+      isAnalog: chosen.offer.status === 'analog',
     };
   });
 
   const allocCost = allocation.reduce((s, a) => s + a.price, 0);
   const extraCosts = opts.extraCostPerStore * Math.max(0, best!.subset.length - 1);
-  const storesUsed = new Set(allocation.map((a) => a.storeId)).size;
+  const storesUsed = new Set(allocation.filter((a) => a.price > 0).map((a) => a.storeId)).size;
 
   return {
     allocation,
-    totalCost: allocCost + extraCosts,
+    totalCost: Math.round((allocCost + extraCosts) * 100) / 100,
     storesUsed,
     extraCosts,
   };
 }
 
 // ---------------------------------------------------------------------------
-// Публичный сервис сравнения (асинхронный — имитирует обращение к API)
+// Оценка стоимости для списка покупок и карточек рецептов (без магазина)
+// ---------------------------------------------------------------------------
+
+export interface ItemEstimate {
+  cost: number;
+  kind: 'weight' | 'pack';
+  packsNeeded: number | null;
+  packSize: number | null;
+  packUnit: string | null;
+  pricePerPack: number | null;
+  pricePerKg: number | null;
+  catalogName: string;
+  attributes: string[];
+  isEstimate: true;
+}
+
+/** Демо-оценка стоимости позиции по базовым ценам каталога (для UI-подписей) */
+export function estimateItemTotal(
+  name: string,
+  category: ShoppingItem['category'],
+  quantity: number,
+  unit: string,
+): ItemEstimate {
+  const entry = findCatalogEntry(name, category);
+  const needed = toBaseMeasure(quantity, unit, category, name);
+  const pack = packFor('pyaterochka', entry);
+  const unitPrice = demoStoreUnitPrice('pyaterochka', entry);
+  const math = calculatePurchase(entry, pack, needed, unitPrice);
+  return {
+    cost: math.totalCost,
+    kind: math.kind,
+    packsNeeded: math.packsNeeded,
+    packSize: math.packSize,
+    packUnit: math.packUnit,
+    pricePerPack: math.pricePerPack,
+    pricePerKg: math.pricePerKg,
+    catalogName: entry.name,
+    attributes: entry.attributes ?? [],
+    isEstimate: true,
+  };
+}
+
+/** Оценка стоимости всех ингредиентов блюда (для карточки рецепта) */
+export function estimateRecipeCost(
+  ingredients: { name: string; category: ShoppingItem['category']; quantity: number; unit: string }[],
+): number {
+  let total = 0;
+  for (const ing of ingredients) {
+    total += estimateItemTotal(ing.name, ing.category, ing.quantity, ing.unit).cost;
+  }
+  return Math.round(total);
+}
+
+// ---------------------------------------------------------------------------
+// Провайдеры и публичный сервис сравнения
 // ---------------------------------------------------------------------------
 
 export interface StorePriceProvider {
   id: string;
   mode: 'demo' | 'real';
+  updatedAt: string;
   compareSingle(items: BasketInputItem[]): Promise<StoreBasket[]>;
   compareSplit(items: BasketInputItem[], opts: SplitOptions): Promise<SplitResult>;
 }
@@ -361,6 +465,7 @@ const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const demoPriceProvider: StorePriceProvider = {
   id: 'demo',
   mode: 'demo',
+  updatedAt: DEMO_CATALOG_UPDATED_AT,
   async compareSingle(items) {
     await delay(450);
     return compareSingleStore(items);
@@ -376,6 +481,7 @@ export function realPriceProvider(endpoint: string): StorePriceProvider {
   return {
     id: 'real',
     mode: 'real',
+    updatedAt: new Date().toISOString(),
     async compareSingle(items) {
       const res = await fetch(`${endpoint}/compare-single`, {
         method: 'POST',
@@ -383,7 +489,9 @@ export function realPriceProvider(endpoint: string): StorePriceProvider {
         body: JSON.stringify({ items }),
       });
       if (!res.ok) throw new Error(`Магазины: HTTP ${res.status}`);
-      return (await res.json()) as StoreBasket[];
+      const data = (await res.json()) as { baskets: StoreBasket[]; updatedAt: string };
+      this.updatedAt = data.updatedAt ?? new Date().toISOString();
+      return data.baskets;
     },
     async compareSplit(items, opts) {
       const res = await fetch(`${endpoint}/compare-split`, {
@@ -410,12 +518,16 @@ export async function compareShoppingList(
 ): Promise<ComparisonResult> {
   const provider = getPriceProvider();
   const input: BasketInputItem[] = items
-    .filter((i) => !i.haveAtHome)
+    .filter((i) => !i.haveAtHome) // товары «уже есть дома» не считаем
     .map((i) => ({ name: i.name, category: i.category, quantity: i.quantity, unit: i.unit }));
+
+  const updatedAt = provider.updatedAt;
 
   if (mode === 'single') {
     const baskets = await provider.compareSingle(input);
-    const bestTotal = Math.min(...baskets.map((b) => b.total));
+    const complete = baskets.filter((b) => b.allInStock);
+    const leader = complete.length > 0 ? complete.reduce((a, b) => (b.total < a.total ? b : a)) : null;
+    const bestTotal = leader?.total ?? 0;
     return {
       mode: 'single',
       baskets,
@@ -424,13 +536,18 @@ export async function compareShoppingList(
       storesUsed: 1,
       extraCosts: 0,
       dataSource: provider.mode,
+      updatedAt,
+      leaderStoreId: leader?.storeId ?? null,
       savingsVsSingleBest: null,
+      savingsPercentVsSingleBest: null,
     };
   }
 
   const split = await provider.compareSplit(input, splitOpts);
   const singleBaskets = compareSingleStore(input);
-  const bestSingle = Math.min(...singleBaskets.map((b) => b.total));
+  const complete = singleBaskets.filter((b) => b.allInStock);
+  const bestSingle = complete.length > 0 ? Math.min(...complete.map((b) => b.total)) : Math.min(...singleBaskets.map((b) => b.total));
+  const savingsVsSingleBest = Math.round((bestSingle - split.totalCost) * 100) / 100;
   return {
     mode: 'split',
     baskets: singleBaskets,
@@ -439,6 +556,14 @@ export async function compareShoppingList(
     storesUsed: split.storesUsed,
     extraCosts: split.extraCosts,
     dataSource: provider.mode,
-    savingsVsSingleBest: bestSingle - split.totalCost,
+    updatedAt,
+    leaderStoreId: null,
+    savingsVsSingleBest,
+    savingsPercentVsSingleBest: bestSingle > 0 ? Math.round((savingsVsSingleBest / bestSingle) * 1000) / 10 : 0,
   };
+}
+
+// Утилиты для тестов и UI
+export function catalogSize(): number {
+  return CATALOG.length;
 }
