@@ -27,7 +27,7 @@ export function StoresPage() {
   const [result, setResult] = useState<ComparisonResult | null>(null);
   const [openStore, setOpenStore] = useState<StoreId | null>(null);
 
-  const activeItems = items.filter((i) => !i.haveAtHome);
+  const activeItems = items.filter((i) => !i.haveAtHome && !i.optional);
 
   const run = async () => {
     setLoading(true);
