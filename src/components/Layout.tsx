@@ -14,7 +14,7 @@ export const NAV_ITEMS = [
   { to: '/plans', label: 'Моё меню' },
   { to: '/recipes', label: 'Рецепты' },
   { to: '/shopping', label: 'Список покупок' },
-  { to: '/stores', label: 'Сравнение магазинов' },
+  { to: '/stores', label: 'Цены Магнита' },
   { to: '/profile', label: 'Профиль' },
 ];
 
@@ -179,7 +179,7 @@ export function Footer() {
               <ul className="space-y-2 font-semibold text-ink-600">
                 <li>Рецепты: TheMealDB (CC BY 3.0)</li>
                 <li>Фото: Wikimedia Commons</li>
-                <li>Цены магазинов: демо-оценка</li>
+                <li>Цены: magnit.ru (частично — оценка)</li>
               </ul>
             </div>
             <div>
@@ -206,11 +206,11 @@ export function Footer() {
 export function DemoNotice() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-xs font-bold text-amber-800">
-      <span>🧪 Демо-режим:</span>
-      <Badge tone="amber">цены магазинов — оценка (DEMO)</Badge>
+      <span>🧪 Честность данных:</span>
+      <Badge tone="green">цены Магнита — с magnit.ru</Badge>
+      <Badge tone="amber">позиции без данных — оценка (DEMO)</Badge>
       <Badge tone="amber">КБЖУ — расчёт по таблицам</Badge>
-      <Badge tone="amber">меню генерирует демо-движок</Badge>
-      <span className="hidden sm:inline">· подключение реальных API — в README</span>
+      <span className="hidden sm:inline">· реальные API магазинов — в README</span>
     </div>
   );
 }
