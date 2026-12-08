@@ -155,4 +155,21 @@ describe('сценарий: меню → покупки → сравнение',
       }
     }
   });
+
+  it('8. опциональные товары не участвуют в сравнении цен, пока не перенесены', async () => {
+    const items: ShoppingItem[] = [
+      { id: 'a', name: 'куриное филе', category: 'poultry', quantity: 800, unit: 'г', checked: false, haveAtHome: false, manual: false, recipeRefs: [], optional: false },
+      { id: 'b', name: 'мирин', category: 'sauces', quantity: 30, unit: 'мл', checked: false, haveAtHome: false, manual: false, recipeRefs: [], optional: true },
+    ];
+    // По умолчанию: опциональный «мирин» не попадает в корзины
+    const res = await compareShoppingList(items, 'single', { extraCostPerStore: 0, maxStores: 1 });
+    const names = res.baskets[0].offers.map((o) => o.productName);
+    expect(names).not.toContain('мирин');
+    expect(names).toContain('куриное филе');
+
+    // Переносим в основную корзину — начинает учитываться
+    const moved = items.map((i) => (i.id === 'b' ? { ...i, optional: false } : i));
+    const res2 = await compareShoppingList(moved, 'single', { extraCostPerStore: 0, maxStores: 1 });
+    expect(res2.baskets[0].offers.map((o) => o.productName)).toContain('мирин');
+  });
 });
