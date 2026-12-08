@@ -5,12 +5,22 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ClipboardCopy, Home, Plus, RefreshCw, ShoppingBasket, Store, Trash2, X } from 'lucide-react';
 import type { IngredientCategoryId } from '../lib/types';
 import { INGREDIENT_CATEGORIES } from '../lib/types';
-import { estimateItemPrice } from '../lib/prices';
+import { estimateItemTotal, type ItemEstimate } from '../lib/prices';
 import { shoppingStats } from '../lib/shopping';
 import { useAppStore } from '../lib/store';
 import { Badge, Button, Card, CheckCircle, EmptyState, Field, ProgressBar, SectionHeader, Select, Stepper, TextInput } from '../components/ui';
 import { cls, fmtGrams, fmtMoney, plural } from '../lib/format';
 import { DemoNotice } from '../components/Layout';
+
+/** Подпись оценки: «цена за упаковку/кг» и «стоимость покупки» раздельно */
+export function formatEstimate(est: ItemEstimate): { unit: string; total: string } {
+  if (est.kind === 'pack' && est.packsNeeded !== null) {
+    const unit = `${fmtMoney(est.pricePerPack ?? 0)}/уп · ${est.packsNeeded} × ${est.packSize ?? ''} ${est.packUnit ?? ''}`;
+    return { unit, total: fmtMoney(est.cost) };
+  }
+  const unit = `${fmtMoney(est.pricePerKg ?? 0)}/кг`;
+  return { unit, total: fmtMoney(est.cost) };
+}
 
 export function ShoppingPage() {
   const shopping = useAppStore((s) => s.shopping);
@@ -30,7 +40,10 @@ export function ShoppingPage() {
   const plan = plans.find((p) => p.id === shopping.planId);
   const stats = shoppingStats(shopping.items);
   const total = useMemo(
-    () => shopping.items.filter((i) => !i.haveAtHome).reduce((s, i) => s + estimateItemPrice('pyaterochka', i.name, i.category, i.quantity, i.unit), 0),
+    () =>
+      shopping.items
+        .filter((i) => !i.haveAtHome)
+        .reduce((s, i) => s + estimateItemTotal(i.name, i.category, i.quantity, i.unit).cost, 0),
     [shopping.items],
   );
 
@@ -106,6 +119,15 @@ export function ShoppingPage() {
         }
       />
 
+      {/* Подсказки */}
+      <div className="mb-4 rounded-3xl border border-brand-100 bg-brand-50/60 px-5 py-3.5">
+        <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-xs font-semibold text-ink-600">
+          <span>🏠 Отметьте «есть дома» — товар не попадёт в расчёт стоимости</span>
+          <span>📦 Упаковки считаются с округлением вверх: 700 г при упаковке 500 г = 2 шт.</span>
+          <span>💰 Точную стоимость по магазинам смотрите в «Сравнении магазинов»</span>
+        </div>
+      </div>
+
       {/* Прогресс */}
       <Card className="mb-6 p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -143,7 +165,10 @@ export function ShoppingPage() {
             </p>
           </div>
           <div className="divide-y divide-ink-900/5">
-            {items.map((item) => (
+            {items.map((item) => {
+              const est = estimateItemTotal(item.name, item.category, item.quantity, item.unit);
+              const estLabel = formatEstimate(est);
+              return (
               <div
                 key={item.id}
                 className={cls('flex items-center gap-3 px-5 py-3 transition-colors', item.checked && 'bg-brand-50/50')}
@@ -155,7 +180,29 @@ export function ShoppingPage() {
                   </p>
                   <p className="text-[11px] font-semibold text-ink-300">
                     {item.manual ? 'добавлено вручную' : item.recipeRefs.length > 0 ? `в ${item.recipeRefs.length} ${plural(item.recipeRefs.length, 'блюде', 'блюдах', 'блюдах')}` : ''}
-                    {' · '}≈ {fmtMoney(estimateItemPrice('pyaterochka', item.name, item.category, item.quantity, item.unit))}
+                  </p>
+                  {/* Цена товара отдельно от стоимости покупки */}
+                  <p className="mt-0.5 text-[11px] font-bold text-ink-400">
+                    {item.haveAtHome ? (
+                      <span className="text-brand-600">🏠 уже есть дома</span>
+                    ) : est.kind === 'pack' ? (
+                      <>
+                        <span>{estLabel.unit}</span>
+                        <span className="mx-1.5 text-ink-200">·</span>
+                        <span className="font-extrabold text-ink-700">к покупке: {estLabel.total}</span>
+                        {est.packsNeeded !== null && est.packsNeeded > 1 && (
+                          <span className="ml-1.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-700">
+                            {est.packsNeeded} уп.
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <span>{estLabel.unit}</span>
+                        <span className="mx-1.5 text-ink-200">·</span>
+                        <span className="font-extrabold text-ink-700">к покупке: {estLabel.total}</span>
+                      </>
+                    )}
                   </p>
                 </div>
                 {!item.manual && (
@@ -177,7 +224,8 @@ export function ShoppingPage() {
                   <X size={15} />
                 </button>
               </div>
-            ))}
+              );
+            })}
           </div>
         </Card>
       ))}
