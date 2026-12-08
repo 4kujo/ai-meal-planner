@@ -286,36 +286,65 @@ export const STORES: StoreInfo[] = [
   { id: 'chizhik', name: 'Чижик', shortName: 'Чижик', color: '#D9900A', emoji: '🐤', tagline: 'Жёсткий дискаунтер' },
 ];
 
+export type OfferStatus = 'ok' | 'analog' | 'missing' | 'no-price';
+
 export interface StoreProductOffer {
+  /** Исходное название из списка покупок */
   productName: string;
-  qty: number;
-  unit: string;
-  inStock: boolean;
-  /** Цена за всё количество, ₽ */
-  price: number | null;
-  /** Цена за единицу для подписи, ₽ */
-  pricePerUnit: number | null;
-  unitLabel: string;
-  isAnalog: boolean;
+  /** Название товара, фактически найденного в каталоге */
+  catalogName: string;
+  status: OfferStatus;
+  /** Для аналога — название исходного товара, который не нашли */
   analogOf?: string;
+  /** Характеристики товара (жирность, сорт, состав…) */
+  attributes: string[];
+  brand: string | null;
+  kind: 'weight' | 'pack';
+  /** Требуемое количество из списка покупок */
+  neededAmount: number;
+  neededUnit: string;
+  /** Для упаковочных товаров */
+  packSize: number | null;
+  packUnit: string | null;
+  /** Сколько упаковок нужно купить (округление вверх) */
+  packsNeeded: number | null;
+  /** Цена одной упаковки, ₽ (для весовых — null) */
+  pricePerPack: number | null;
+  /** Цена за кг, ₽ (для весовых) */
+  pricePerKg: number | null;
+  /** Итоговая стоимость покупки, ₽ */
+  totalCost: number | null;
 }
 
 export interface StoreBasket {
   storeId: StoreId;
   offers: StoreProductOffer[];
+  /** Стоимость всех доступных товаров (без отсутствующих и без цены) */
   total: number;
+  /** Позиции, которых нет в наличии */
   missingCount: number;
+  /** Позиции, для которых нет данных о цене */
+  noPriceCount: number;
+  /** Все ли позиции можно купить в этом магазине */
   allInStock: boolean;
-  /** Экономия относительно самой дешёвой корзины (0 у лидера) */
+  /** Экономия относительно лучшей корзины, ₽ (0 у лидера) */
   savingsVsBest: number;
+  /** Экономия относительно лучшей корзины, % */
+  savingsPercent: number;
   dataSource: 'demo' | 'real';
 }
 
 export interface AllocationLine {
   storeId: StoreId;
   productName: string;
-  qty: number;
-  unit: string;
+  catalogName: string;
+  attributes: string[];
+  kind: 'weight' | 'pack';
+  packsNeeded: number | null;
+  packSize: number | null;
+  packUnit: string | null;
+  neededAmount: number;
+  neededUnit: string;
   price: number;
   isAnalog: boolean;
 }
@@ -329,8 +358,13 @@ export interface ComparisonResult {
   /** Дополнительные расходы (дорога и т. п.) */
   extraCosts: number;
   dataSource: 'demo' | 'real';
+  /** Дата и время, на которые актуальны цены */
+  updatedAt: string;
+  /** Магазин-лидер (только среди тех, где есть все товары) */
+  leaderStoreId: StoreId | null;
   /** Экономия режима «максимальная экономия» против лучшей одной корзины */
   savingsVsSingleBest: number | null;
+  savingsPercentVsSingleBest: number | null;
 }
 
 // ---------- Профиль и предпочтения ----------
