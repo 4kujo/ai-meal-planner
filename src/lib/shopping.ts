@@ -2,6 +2,7 @@
 
 import type { IngredientCategoryId, PlanVariant, Recipe, ShoppingItem, WizardSettings } from './types';
 import { normalizeName, roundQuantity, uid } from './format';
+import { estimateItemTotal } from './prices';
 
 /** Нормализованный ключ продукта для объединения строк */
 export function shoppingKey(name: string, unit: string): string {
@@ -80,12 +81,11 @@ export function buildShoppingItems(
   }));
 }
 
-/** Оценка общей стоимости списка по демо-ценам (средний магазин) */
-export function estimateShoppingTotal(
-  items: ShoppingItem[],
-  priceFn: (name: string, category: IngredientCategoryId, qty: number, unit: string) => number,
-): number {
-  return items.filter((i) => !i.haveAtHome).reduce((s, i) => s + priceFn(i.name, i.category, i.quantity, i.unit), 0);
+/** Оценка общей стоимости списка по демо-каталогу (упаковки с округлением вверх) */
+export function estimateShoppingTotal(items: ShoppingItem[]): number {
+  return items
+    .filter((i) => !i.haveAtHome)
+    .reduce((s, i) => s + estimateItemTotal(i.name, i.category, i.quantity, i.unit).cost, 0);
 }
 
 export interface ShoppingStats {
