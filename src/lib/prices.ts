@@ -518,7 +518,8 @@ export async function compareShoppingList(
 ): Promise<ComparisonResult> {
   const provider = getPriceProvider();
   const input: BasketInputItem[] = items
-    .filter((i) => !i.haveAtHome) // товары «уже есть дома» не считаем
+    // «есть дома» и опциональные товары не участвуют в сравнении основной корзины
+    .filter((i) => !i.haveAtHome && !i.optional)
     .map((i) => ({ name: i.name, category: i.category, quantity: i.quantity, unit: i.unit }));
 
   const updatedAt = provider.updatedAt;
