@@ -41,7 +41,7 @@ export const CATALOG: CatalogProduct[] = [
   { id: 'ham', name: 'ветчина', category: 'meat', kind: 'pack', packSize: 300, packUnit: 'г', attributes: ['варёная'], demoPrice: 189 },
   { id: 'sausage', name: 'колбаса', category: 'meat', kind: 'pack', packSize: 400, packUnit: 'г', attributes: ['варёная'], demoPrice: 199, aliases: ['колбаса варёная', 'колбаса копчёная'] },
   { id: 'chicken', name: 'целая курица', category: 'poultry', kind: 'weight', attributes: ['охлаждённая'], demoPrice: 219, aliases: ['курица'] },
-  { id: 'chicken-fillet', name: 'куриное филе', category: 'poultry', kind: 'pack', packSize: 700, packUnit: 'г', attributes: ['грудка', 'охлаждённое'], demoPrice: 249, aliases: ['куриная грудка', 'грудка куриная'] },
+  { id: 'chicken-fillet', name: 'куриное филе', category: 'poultry', kind: 'pack', packSize: 700, packUnit: 'г', attributes: ['грудка', 'охлаждённое'], demoPrice: 249, aliases: ['куриная грудка', 'грудка куриная', 'куриные грудки', 'филе куриное'] },
   { id: 'chicken-thigh', name: 'куриные бёдра', category: 'poultry', kind: 'pack', packSize: 800, packUnit: 'г', attributes: ['охлаждённые'], demoPrice: 229 },
   { id: 'chicken-leg', name: 'куриные голени', category: 'poultry', kind: 'pack', packSize: 700, packUnit: 'г', attributes: ['охлаждённые'], demoPrice: 179 },
   { id: 'turkey', name: 'филе индейки', category: 'poultry', kind: 'pack', packSize: 600, packUnit: 'г', attributes: ['грудка', 'охлаждённое'], demoPrice: 329, aliases: ['индейка'] },
@@ -67,7 +67,7 @@ export const CATALOG: CatalogProduct[] = [
   { id: 'carrot', name: 'морковь', category: 'vegetables', kind: 'weight', attributes: ['мытая'], demoPrice: 59 },
   { id: 'beet', name: 'свёкла', category: 'vegetables', kind: 'weight', demoPrice: 49 },
   { id: 'cabbage', name: 'капуста белокочанная', category: 'vegetables', kind: 'weight', demoPrice: 59, aliases: ['капуста'] },
-  { id: 'tomato', name: 'помидоры', category: 'vegetables', kind: 'weight', attributes: ['сливовидные'], demoPrice: 199, aliases: ['помидор', 'томаты свежие', 'томат'] },
+  { id: 'tomato', name: 'помидоры', category: 'vegetables', kind: 'weight', attributes: ['сливовидные'], demoPrice: 199, aliases: ['помидор', 'томаты свежие', 'томат', 'томаты'] },
   { id: 'cucumber', name: 'огурцы', category: 'vegetables', kind: 'weight', attributes: ['гладкие'], demoPrice: 159, aliases: ['огурец'] },
   { id: 'bell-pepper', name: 'перец болгарский', category: 'vegetables', kind: 'weight', attributes: ['красный'], demoPrice: 199, aliases: ['сладкий перец', 'перец сладкий'] },
   { id: 'zucchini', name: 'кабачки', category: 'vegetables', kind: 'weight', demoPrice: 149, aliases: ['кабачок', 'цукини'] },
@@ -286,6 +286,20 @@ export function findCatalogEntry(name: string, category: IngredientCategoryId): 
     kind: 'weight',
     demoPrice: CATEGORY_FALLBACK_PRICE[category] ?? 399,
   };
+}
+
+/**
+ * Строгое (без подстрок) сопоставление с каталогом — только точное совпадение
+ * названия или алиаса. Используется для канонизации названий в списке покупок:
+ * «куриная грудка» и «куриное филе» объединяются, а «сахар» и «сахарная пудра» — нет.
+ */
+export function findCatalogEntryExact(name: string, category: IngredientCategoryId): CatalogProduct | null {
+  const n = normalizeName(name);
+  for (const p of CATALOG) {
+    if (normalizeName(p.name) === n) return p;
+    if ((p.aliases ?? []).some((a) => normalizeName(a) === n)) return p;
+  }
+  return null;
 }
 
 /** Размер упаковки товара в конкретном магазине (с учётом вариаций ассортимента) */
