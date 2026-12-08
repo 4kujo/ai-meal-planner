@@ -125,10 +125,16 @@ async function resetGhPagesBranch(owner, repo) {
   } catch {
     /* ветки ещё не было */
   }
-  const emptyTree = await api('POST', `/repos/${owner}/${repo}/git/trees`, { tree: [] });
+  const emptyBlob = await api('POST', `/repos/${owner}/${repo}/git/blobs`, {
+    content: '',
+    encoding: 'base64',
+  });
+  const tree = await api('POST', `/repos/${owner}/${repo}/git/trees`, {
+    tree: [{ path: '.nojekyll', mode: '100644', type: 'blob', sha: emptyBlob.sha }],
+  });
   const commit = await api('POST', `/repos/${owner}/${repo}/git/commits`, {
     message: 'gh-pages: site root',
-    tree: emptyTree.sha,
+    tree: tree.sha,
   });
   await api('POST', `/repos/${owner}/${repo}/git/refs`, {
     ref: 'refs/heads/gh-pages',
