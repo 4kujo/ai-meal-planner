@@ -3,8 +3,55 @@
 import type { IngredientCategoryId, PlanVariant, Recipe, ShoppingItem, WizardSettings } from './types';
 import { normalizeName, roundQuantity, uid } from './format';
 import { estimateItemTotal } from './prices';
+import { findCatalogEntry, findCatalogEntryExact, toBaseMeasure } from './catalog';
+import { classifyOptional } from './classifyOptional';
 
-/** Нормализованный ключ продукта для объединения строк */
+/** Каноническое название продукта: «куриная грудка» → «куриное филе» и т. п. */
+export function canonicalProductName(name: string, category: IngredientCategoryId): string {
+  const exact = findCatalogEntryExact(name, category);
+  if (exact) return normalizeName(exact.name);
+  return normalizeName(name);
+}
+
+type UnitKind = 'г' | 'мл' | 'шт';
+
+/** К какому виду единиц привести продукт (кг→г, л→мл, ложки — по типу упаковки) */
+function unitKindFor(unit: string, entryName: string, category: IngredientCategoryId): UnitKind {
+  if (unit === 'шт') return 'шт';
+  if (unit === 'мл' || unit === 'л') return 'мл';
+  if (unit === 'кг' || unit === 'г') return 'г';
+  if (unit === 'ст. л.' || unit === 'ч. л.') {
+    const entry = findCatalogEntry(entryName, category);
+    if (entry.packUnit === 'мл') return 'мл';
+    return 'г';
+  }
+  return 'г'; // зубчик, пучок, щепотка, по вкусу и пр.
+}
+
+/** Количество, приведённое к целевому виду единиц */
+function quantityInKind(
+  quantity: number,
+  unit: string,
+  category: IngredientCategoryId,
+  name: string,
+  kind: UnitKind,
+): number {
+  switch (unit) {
+    case 'кг':
+      return kind === 'г' ? quantity * 1000 : quantity;
+    case 'л':
+      return kind === 'мл' ? quantity * 1000 : quantity;
+    case 'ст. л.':
+      return quantity * 15; // 15 г или 15 мл
+    case 'ч. л.':
+      return quantity * 5; // 5 г или 5 мл
+    default: {
+      const base = toBaseMeasure(quantity, unit, category, name);
+      return base.value;
+    }
+  }
+}
+
 export function shoppingKey(name: string, unit: string): string {
   return `${normalizeName(name)}|${unit}`;
 }
@@ -16,11 +63,19 @@ export interface AggregatedIngredient {
   quantity: number;
   unit: string;
   recipeRefs: string[];
+  optional: boolean;
+  optionalReason: string;
+  optionalAnalog?: string;
 }
 
 /**
  * Объединяет ингредиенты всех блюд плана в единый список:
- * одинаковые продукты (имя + единица) суммируются, а не дублируются.
+ *  - одинаковые продукты с разным написанием («куриная грудка» + «куриное филе»)
+ *    становятся одной позицией с каноническим названием;
+ *  - количества суммируются, единицы приводятся к общему виду (кг → г, л → мл);
+ *  - похожие, но разные товары (сливочное/растительное масло, сахар/пудра)
+ *    остаются отдельными позициями;
+ *  - каждый объединённый товар классифицируется: основной или опциональный.
  */
 export function aggregateIngredients(
   variant: PlanVariant,
@@ -40,20 +95,39 @@ export function aggregateIngredients(
         if (meal.swap && normalizeName(ing.name) === normalizeName(meal.swap.original)) {
           name = meal.swap.replacement;
         }
-        const key = shoppingKey(name, ing.unit);
+        const canonical = canonicalProductName(name, ing.category);
+        const kind = unitKindFor(ing.unit, canonical, ing.category);
+        const qty = quantityInKind(ing.quantity * factor, ing.unit, ing.category, canonical, kind);
+        const unit = kind === 'г' ? 'г' : kind === 'мл' ? 'мл' : 'шт';
+        const key = `${canonical}|${unit}`;
+        const cls = classifyOptional(name, ing.category);
+
         const existing = acc.get(key);
-        const qty = roundQuantity(ing.quantity * factor);
         if (existing) {
           existing.quantity = roundQuantity(existing.quantity + qty);
           if (!existing.recipeRefs.includes(recipe.id)) existing.recipeRefs.push(recipe.id);
+          // Позиция опциональна, только если ВСЕ вхождения опциональны
+          if (!cls.optional) {
+            existing.optional = false;
+            existing.optionalReason = '';
+            existing.optionalAnalog = undefined;
+          } else if (existing.optional && !existing.optionalReason.includes(cls.reason)) {
+            existing.optionalReason = cls.reason;
+          }
+          if (cls.optional && !existing.optionalAnalog && cls.analog) {
+            existing.optionalAnalog = cls.analog;
+          }
         } else {
           acc.set(key, {
             key,
-            name,
+            name: canonical,
             category: ing.category,
-            quantity: qty,
-            unit: ing.unit,
+            quantity: roundQuantity(qty),
+            unit,
             recipeRefs: [recipe.id],
+            optional: cls.optional,
+            optionalReason: cls.optional ? cls.reason : '',
+            optionalAnalog: cls.analog,
           });
         }
       }
@@ -78,6 +152,9 @@ export function buildShoppingItems(
     haveAtHome: false,
     manual: false,
     recipeRefs: a.recipeRefs,
+    optional: a.optional,
+    optionalReason: a.optionalReason,
+    optionalAnalog: a.optionalAnalog,
   }));
 }
 
@@ -93,11 +170,21 @@ export interface ShoppingStats {
   bought: number;
   atHome: number;
   remaining: number;
+  optionalCount: number;
+  mainCount: number;
 }
 
 export function shoppingStats(items: ShoppingItem[]): ShoppingStats {
+  const main = items.filter((i) => !i.optional);
   const total = items.length;
   const bought = items.filter((i) => i.checked).length;
   const atHome = items.filter((i) => i.haveAtHome).length;
-  return { total, bought, atHome, remaining: Math.max(0, total - bought) };
+  return {
+    total,
+    bought,
+    atHome,
+    remaining: Math.max(0, total - bought),
+    optionalCount: total - main.length,
+    mainCount: main.length,
+  };
 }
