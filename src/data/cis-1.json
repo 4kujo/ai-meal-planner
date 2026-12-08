@@ -2,31 +2,126 @@
   {
     "id": "cis-001",
     "title": "Борщ со сметаной",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Наваристый борщ со свёклой, капустой и говядиной. Подавайте со сметаной и зеленью.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Borscht_with_bread.jpg?width=900",
     "timeMinutes": 90,
     "difficulty": 2,
     "servings": 4,
-    "mealSlots": ["lunch", "dinner"],
-    "tags": ["суп", "свёкла", "сытно", "обед"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": false, "vegan": false, "glutenFree": true, "lactoseFree": false },
+    "mealSlots": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "суп",
+      "свёкла",
+      "сытно",
+      "обед"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": false
+    },
     "ingredients": [
-      { "name": "говядина", "quantity": 400, "unit": "г", "category": "meat" },
-      { "name": "свёкла", "quantity": 300, "unit": "г", "category": "vegetables" },
-      { "name": "капуста белокочанная", "quantity": 300, "unit": "г", "category": "vegetables" },
-      { "name": "картофель", "quantity": 300, "unit": "г", "category": "vegetables" },
-      { "name": "морковь", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "лук репчатый", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "томатная паста", "quantity": 2, "unit": "ст. л.", "category": "sauces" },
-      { "name": "чеснок", "quantity": 2, "unit": "зубчик", "category": "vegetables" },
-      { "name": "лавровый лист", "quantity": 2, "unit": "шт", "category": "spices" },
-      { "name": "подсолнечное масло", "quantity": 2, "unit": "ст. л.", "category": "oils" },
-      { "name": "сметана", "quantity": 150, "unit": "г", "category": "dairy" },
-      { "name": "петрушка", "quantity": 1, "unit": "пучок", "category": "spices" },
-      { "name": "укроп", "quantity": 1, "unit": "пучок", "category": "spices" },
-      { "name": "соль", "quantity": 1, "unit": "по вкусу", "category": "spices" },
-      { "name": "перец чёрный молотый", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "говядина",
+        "quantity": 400,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "свёкла",
+        "quantity": 300,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "капуста белокочанная",
+        "quantity": 300,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "картофель",
+        "quantity": 300,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "морковь",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "томатная паста",
+        "quantity": 2,
+        "unit": "ст. л.",
+        "category": "sauces"
+      },
+      {
+        "name": "чеснок",
+        "quantity": 2,
+        "unit": "зубчик",
+        "category": "vegetables"
+      },
+      {
+        "name": "лавровый лист",
+        "quantity": 2,
+        "unit": "шт",
+        "category": "spices"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 2,
+        "unit": "ст. л.",
+        "category": "oils"
+      },
+      {
+        "name": "сметана",
+        "quantity": 150,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "петрушка",
+        "quantity": 1,
+        "unit": "пучок",
+        "category": "spices"
+      },
+      {
+        "name": "укроп",
+        "quantity": 1,
+        "unit": "пучок",
+        "category": "spices"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      },
+      {
+        "name": "перец чёрный молотый",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Залейте говядину холодной водой, доведите до кипения и варите бульон около часа, снимая пену.",
@@ -42,28 +137,108 @@
   {
     "id": "cis-002",
     "title": "Щи из свежей капусты",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Ароматные щи из свежей капусты на говяжьем бульоне. Классика русской кухни со сметаной и укропом.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Schi.jpg?width=900",
     "timeMinutes": 60,
     "difficulty": 1,
     "servings": 4,
-    "mealSlots": ["lunch", "dinner"],
-    "tags": ["суп", "капуста", "традиционно", "обед"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": false, "vegan": false, "glutenFree": true, "lactoseFree": false },
+    "mealSlots": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "суп",
+      "капуста",
+      "традиционно",
+      "обед"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": false
+    },
     "ingredients": [
-      { "name": "говядина", "quantity": 400, "unit": "г", "category": "meat" },
-      { "name": "капуста белокочанная", "quantity": 400, "unit": "г", "category": "vegetables" },
-      { "name": "картофель", "quantity": 300, "unit": "г", "category": "vegetables" },
-      { "name": "морковь", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "лук репчатый", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "томатная паста", "quantity": 1, "unit": "ст. л.", "category": "sauces" },
-      { "name": "лавровый лист", "quantity": 2, "unit": "шт", "category": "spices" },
-      { "name": "подсолнечное масло", "quantity": 2, "unit": "ст. л.", "category": "oils" },
-      { "name": "сметана", "quantity": 150, "unit": "г", "category": "dairy" },
-      { "name": "укроп", "quantity": 1, "unit": "пучок", "category": "spices" },
-      { "name": "соль", "quantity": 1, "unit": "по вкусу", "category": "spices" },
-      { "name": "перец чёрный молотый", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "говядина",
+        "quantity": 400,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "капуста белокочанная",
+        "quantity": 400,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "картофель",
+        "quantity": 300,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "морковь",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "томатная паста",
+        "quantity": 1,
+        "unit": "ст. л.",
+        "category": "sauces"
+      },
+      {
+        "name": "лавровый лист",
+        "quantity": 2,
+        "unit": "шт",
+        "category": "spices"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 2,
+        "unit": "ст. л.",
+        "category": "oils"
+      },
+      {
+        "name": "сметана",
+        "quantity": 150,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "укроп",
+        "quantity": 1,
+        "unit": "пучок",
+        "category": "spices"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      },
+      {
+        "name": "перец чёрный молотый",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Залейте говядину водой, доведите до кипения и варите бульон около 40 минут, снимая пену.",
@@ -77,25 +252,90 @@
   {
     "id": "cis-003",
     "title": "Уха",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Прозрачная уха из лосося с картофелем и морковью. Лёгкий рыбный суп с ароматом лаврового листа и укропа.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%A3%D1%85%D0%B0_%D0%B8%D0%B7_%D0%BB%D0%BE%D1%81%D0%BE%D1%81%D1%8F_01.jpg?width=900",
     "timeMinutes": 50,
     "difficulty": 1,
     "servings": 4,
-    "mealSlots": ["lunch", "dinner"],
-    "tags": ["суп", "рыба", "лёгкий", "обед"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": false, "vegan": false, "glutenFree": true, "lactoseFree": true },
+    "mealSlots": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "суп",
+      "рыба",
+      "лёгкий",
+      "обед"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
     "ingredients": [
-      { "name": "лосось", "quantity": 500, "unit": "г", "category": "fish" },
-      { "name": "картофель", "quantity": 400, "unit": "г", "category": "vegetables" },
-      { "name": "морковь", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "лук репчатый", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "лавровый лист", "quantity": 2, "unit": "шт", "category": "spices" },
-      { "name": "укроп", "quantity": 1, "unit": "пучок", "category": "spices" },
-      { "name": "петрушка", "quantity": 1, "unit": "пучок", "category": "spices" },
-      { "name": "соль", "quantity": 1, "unit": "по вкусу", "category": "spices" },
-      { "name": "перец чёрный молотый", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "лосось",
+        "quantity": 500,
+        "unit": "г",
+        "category": "fish"
+      },
+      {
+        "name": "картофель",
+        "quantity": 400,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "морковь",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лавровый лист",
+        "quantity": 2,
+        "unit": "шт",
+        "category": "spices"
+      },
+      {
+        "name": "укроп",
+        "quantity": 1,
+        "unit": "пучок",
+        "category": "spices"
+      },
+      {
+        "name": "петрушка",
+        "quantity": 1,
+        "unit": "пучок",
+        "category": "spices"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      },
+      {
+        "name": "перец чёрный молотый",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Нарежьте лосося крупными кусками, картофель — дольками, морковь — кружочками.",
@@ -109,30 +349,120 @@
   {
     "id": "cis-004",
     "title": "Солянка сборная мясная",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Густая солянка с тремя видами мяса, солёными огурцами и оливками. Насыщенный кисло-солёный суп со сметаной и лимоном.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Soljanka_with_olives.jpg?width=900",
     "timeMinutes": 90,
     "difficulty": 2,
     "servings": 4,
-    "mealSlots": ["lunch", "dinner"],
-    "tags": ["суп", "мясо", "наваристый", "обед"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": false, "vegan": false, "glutenFree": true, "lactoseFree": false },
+    "mealSlots": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "суп",
+      "мясо",
+      "наваристый",
+      "обед"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": false
+    },
     "ingredients": [
-      { "name": "говядина", "quantity": 300, "unit": "г", "category": "meat" },
-      { "name": "ветчина", "quantity": 150, "unit": "г", "category": "meat" },
-      { "name": "бекон", "quantity": 100, "unit": "г", "category": "meat" },
-      { "name": "лук репчатый", "quantity": 150, "unit": "г", "category": "vegetables" },
-      { "name": "огурец солёный", "quantity": 150, "unit": "г", "category": "vegetables" },
-      { "name": "томатная паста", "quantity": 2, "unit": "ст. л.", "category": "sauces" },
-      { "name": "оливки", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "лимоны", "quantity": 1, "unit": "шт", "category": "fruits" },
-      { "name": "сметана", "quantity": 100, "unit": "г", "category": "dairy" },
-      { "name": "лавровый лист", "quantity": 2, "unit": "шт", "category": "spices" },
-      { "name": "подсолнечное масло", "quantity": 2, "unit": "ст. л.", "category": "oils" },
-      { "name": "петрушка", "quantity": 1, "unit": "пучок", "category": "spices" },
-      { "name": "соль", "quantity": 1, "unit": "по вкусу", "category": "spices" },
-      { "name": "перец чёрный молотый", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "говядина",
+        "quantity": 300,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "ветчина",
+        "quantity": 150,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "бекон",
+        "quantity": 100,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "огурец солёный",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "томатная паста",
+        "quantity": 2,
+        "unit": "ст. л.",
+        "category": "sauces"
+      },
+      {
+        "name": "оливки",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лимоны",
+        "quantity": 1,
+        "unit": "шт",
+        "category": "fruits"
+      },
+      {
+        "name": "сметана",
+        "quantity": 100,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "лавровый лист",
+        "quantity": 2,
+        "unit": "шт",
+        "category": "spices"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 2,
+        "unit": "ст. л.",
+        "category": "oils"
+      },
+      {
+        "name": "петрушка",
+        "quantity": 1,
+        "unit": "пучок",
+        "category": "spices"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      },
+      {
+        "name": "перец чёрный молотый",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Сварите бульон из говядины около часа, затем мясо нарежьте соломкой.",
@@ -148,27 +478,102 @@
   {
     "id": "cis-005",
     "title": "Окрошка на кефире",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Холодная окрошка на кефире с хрустящими овощами и ветчиной. Освежающий летний суп, который не нужно варить.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kefir-okroshka.jpg?width=900",
     "timeMinutes": 25,
     "difficulty": 1,
     "servings": 4,
-    "mealSlots": ["lunch", "snack"],
-    "tags": ["холодный суп", "кефир", "лето", "освежает"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": false, "vegan": false, "glutenFree": true, "lactoseFree": false },
+    "mealSlots": [
+      "lunch",
+      "snack"
+    ],
+    "tags": [
+      "холодный суп",
+      "кефир",
+      "лето",
+      "освежает"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": false
+    },
     "ingredients": [
-      { "name": "кефир", "quantity": 800, "unit": "мл", "category": "dairy" },
-      { "name": "картофель", "quantity": 300, "unit": "г", "category": "vegetables" },
-      { "name": "огурцы", "quantity": 250, "unit": "г", "category": "vegetables" },
-      { "name": "редис", "quantity": 150, "unit": "г", "category": "vegetables" },
-      { "name": "яйца", "quantity": 4, "unit": "шт", "category": "eggs" },
-      { "name": "ветчина", "quantity": 150, "unit": "г", "category": "meat" },
-      { "name": "лук зелёный", "quantity": 1, "unit": "пучок", "category": "vegetables" },
-      { "name": "укроп", "quantity": 1, "unit": "пучок", "category": "spices" },
-      { "name": "сметана", "quantity": 100, "unit": "г", "category": "dairy" },
-      { "name": "горчица", "quantity": 1, "unit": "ч. л.", "category": "sauces" },
-      { "name": "соль", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "кефир",
+        "quantity": 800,
+        "unit": "мл",
+        "category": "dairy"
+      },
+      {
+        "name": "картофель",
+        "quantity": 300,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "огурцы",
+        "quantity": 250,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "редис",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "яйца",
+        "quantity": 4,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "ветчина",
+        "quantity": 150,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "лук зелёный",
+        "quantity": 1,
+        "unit": "пучок",
+        "category": "vegetables"
+      },
+      {
+        "name": "укроп",
+        "quantity": 1,
+        "unit": "пучок",
+        "category": "spices"
+      },
+      {
+        "name": "сметана",
+        "quantity": 100,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "горчица",
+        "quantity": 1,
+        "unit": "ч. л.",
+        "category": "sauces"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Отварите картофель в мундире и яйца вкрутую, остудите и очистите.",
@@ -182,26 +587,96 @@
   {
     "id": "cis-006",
     "title": "Пельмени домашние",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Домашние пельмени с сочной начинкой из говядины и свинины. Слепите с запасом и заморозьте часть про запас.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pelmeni_Russian.jpg?width=900",
     "timeMinutes": 90,
     "difficulty": 3,
     "servings": 4,
-    "mealSlots": ["lunch", "dinner"],
-    "tags": ["мясо", "тесто", "ужин", "сытно"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": false, "vegan": false, "glutenFree": false, "lactoseFree": false },
+    "mealSlots": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "мясо",
+      "тесто",
+      "ужин",
+      "сытно"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
     "ingredients": [
-      { "name": "мука пшеничная", "quantity": 500, "unit": "г", "category": "grains" },
-      { "name": "вода", "quantity": 200, "unit": "мл", "category": "other" },
-      { "name": "яйца", "quantity": 1, "unit": "шт", "category": "eggs" },
-      { "name": "фарш говяжий", "quantity": 300, "unit": "г", "category": "meat" },
-      { "name": "фарш свиной", "quantity": 200, "unit": "г", "category": "meat" },
-      { "name": "лук репчатый", "quantity": 150, "unit": "г", "category": "vegetables" },
-      { "name": "сметана", "quantity": 150, "unit": "г", "category": "dairy" },
-      { "name": "сливочное масло", "quantity": 30, "unit": "г", "category": "dairy" },
-      { "name": "соль", "quantity": 1, "unit": "ч. л.", "category": "spices" },
-      { "name": "перец чёрный молотый", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "мука пшеничная",
+        "quantity": 500,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "вода",
+        "quantity": 200,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "яйца",
+        "quantity": 1,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "фарш говяжий",
+        "quantity": 300,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "фарш свиной",
+        "quantity": 200,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "сметана",
+        "quantity": 150,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "сливочное масло",
+        "quantity": 30,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "ч. л.",
+        "category": "spices"
+      },
+      {
+        "name": "перец чёрный молотый",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Замесите тесто из муки, воды, яйца и щепотки соли, дайте ему отдохнуть 20 минут.",
@@ -216,26 +691,96 @@
   {
     "id": "cis-007",
     "title": "Вареники с картофелем",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Мягкие вареники с нежной картофельной начинкой и жареным луком. Подавайте со сметаной и растопленным маслом.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Varenyky_with_Potatoes_-_2026_-01.jpg?width=900",
     "timeMinutes": 75,
     "difficulty": 2,
     "servings": 4,
-    "mealSlots": ["lunch", "dinner"],
-    "tags": ["картофель", "тесто", "ужин", "сытно"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": true, "vegan": false, "glutenFree": false, "lactoseFree": false },
+    "mealSlots": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "картофель",
+      "тесто",
+      "ужин",
+      "сытно"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
     "ingredients": [
-      { "name": "мука пшеничная", "quantity": 450, "unit": "г", "category": "grains" },
-      { "name": "вода", "quantity": 200, "unit": "мл", "category": "other" },
-      { "name": "яйца", "quantity": 1, "unit": "шт", "category": "eggs" },
-      { "name": "картофель", "quantity": 500, "unit": "г", "category": "vegetables" },
-      { "name": "лук репчатый", "quantity": 150, "unit": "г", "category": "vegetables" },
-      { "name": "сливочное масло", "quantity": 50, "unit": "г", "category": "dairy" },
-      { "name": "сметана", "quantity": 150, "unit": "г", "category": "dairy" },
-      { "name": "подсолнечное масло", "quantity": 2, "unit": "ст. л.", "category": "oils" },
-      { "name": "соль", "quantity": 1, "unit": "ч. л.", "category": "spices" },
-      { "name": "перец чёрный молотый", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "мука пшеничная",
+        "quantity": 450,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "вода",
+        "quantity": 200,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "яйца",
+        "quantity": 1,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "картофель",
+        "quantity": 500,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "сливочное масло",
+        "quantity": 50,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "сметана",
+        "quantity": 150,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 2,
+        "unit": "ст. л.",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "ч. л.",
+        "category": "spices"
+      },
+      {
+        "name": "перец чёрный молотый",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Замесите эластичное тесто из муки, воды, яйца и соли, накройте и оставьте на 20 минут.",
@@ -250,23 +795,77 @@
   {
     "id": "cis-008",
     "title": "Блины тонкие",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Тонкие кружевные блины на молоке. Подавайте с маслом, сметаной или сладкой начинкой.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Blini_Tanya.jpg?width=900",
     "timeMinutes": 40,
     "difficulty": 2,
     "servings": 4,
-    "mealSlots": ["breakfast"],
-    "tags": ["завтрак", "выпечка", "молоко", "масленица"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": true, "vegan": false, "glutenFree": false, "lactoseFree": false },
+    "mealSlots": [
+      "breakfast"
+    ],
+    "tags": [
+      "завтрак",
+      "выпечка",
+      "молоко",
+      "масленица"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
     "ingredients": [
-      { "name": "молоко", "quantity": 500, "unit": "мл", "category": "dairy" },
-      { "name": "мука пшеничная", "quantity": 250, "unit": "г", "category": "grains" },
-      { "name": "яйца", "quantity": 3, "unit": "шт", "category": "eggs" },
-      { "name": "сахар", "quantity": 2, "unit": "ст. л.", "category": "grains" },
-      { "name": "соль", "quantity": 1, "unit": "щепотка", "category": "spices" },
-      { "name": "подсолнечное масло", "quantity": 2, "unit": "ст. л.", "category": "oils" },
-      { "name": "сливочное масло", "quantity": 40, "unit": "г", "category": "dairy" }
+      {
+        "name": "молоко",
+        "quantity": 500,
+        "unit": "мл",
+        "category": "dairy"
+      },
+      {
+        "name": "мука пшеничная",
+        "quantity": 250,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "яйца",
+        "quantity": 3,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "сахар",
+        "quantity": 2,
+        "unit": "ст. л.",
+        "category": "grains"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "щепотка",
+        "category": "spices"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 2,
+        "unit": "ст. л.",
+        "category": "oils"
+      },
+      {
+        "name": "сливочное масло",
+        "quantity": 40,
+        "unit": "г",
+        "category": "dairy"
+      }
     ],
     "steps": [
       "Взбейте яйца с сахаром и щепоткой соли.",
@@ -280,23 +879,77 @@
   {
     "id": "cis-009",
     "title": "Сырники",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Румяные сырники из творога с хрустящей корочкой и нежной серединой. Идеальный завтрак со сметаной.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Syrniki6.jpg?width=900",
     "timeMinutes": 30,
     "difficulty": 2,
     "servings": 4,
-    "mealSlots": ["breakfast"],
-    "tags": ["завтрак", "творог", "сладкое", "выпечка"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": true, "vegan": false, "glutenFree": false, "lactoseFree": false },
+    "mealSlots": [
+      "breakfast"
+    ],
+    "tags": [
+      "завтрак",
+      "творог",
+      "сладкое",
+      "выпечка"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
     "ingredients": [
-      { "name": "творог", "quantity": 600, "unit": "г", "category": "dairy" },
-      { "name": "мука пшеничная", "quantity": 80, "unit": "г", "category": "grains" },
-      { "name": "яйца", "quantity": 2, "unit": "шт", "category": "eggs" },
-      { "name": "сахар", "quantity": 3, "unit": "ст. л.", "category": "grains" },
-      { "name": "ванильный сахар", "quantity": 1, "unit": "ч. л.", "category": "spices" },
-      { "name": "подсолнечное масло", "quantity": 3, "unit": "ст. л.", "category": "oils" },
-      { "name": "сметана", "quantity": 100, "unit": "г", "category": "dairy" }
+      {
+        "name": "творог",
+        "quantity": 600,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "мука пшеничная",
+        "quantity": 80,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "яйца",
+        "quantity": 2,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "сахар",
+        "quantity": 3,
+        "unit": "ст. л.",
+        "category": "grains"
+      },
+      {
+        "name": "ванильный сахар",
+        "quantity": 1,
+        "unit": "ч. л.",
+        "category": "spices"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 3,
+        "unit": "ст. л.",
+        "category": "oils"
+      },
+      {
+        "name": "сметана",
+        "quantity": 100,
+        "unit": "г",
+        "category": "dairy"
+      }
     ],
     "steps": [
       "Разомните творог вилкой до однородности.",
@@ -310,24 +963,84 @@
   {
     "id": "cis-010",
     "title": "Драники",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Золотистые картофельные оладьи с хрустящими краями. Подавайте горячими со сметаной.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Draniki-spb.jpg?width=900",
     "timeMinutes": 35,
     "difficulty": 1,
     "servings": 4,
-    "mealSlots": ["lunch", "dinner"],
-    "tags": ["картофель", "жареное", "ужин", "сытно"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": true, "vegan": false, "glutenFree": false, "lactoseFree": false },
+    "mealSlots": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "картофель",
+      "жареное",
+      "ужин",
+      "сытно"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
     "ingredients": [
-      { "name": "картофель", "quantity": 800, "unit": "г", "category": "vegetables" },
-      { "name": "лук репчатый", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "яйца", "quantity": 1, "unit": "шт", "category": "eggs" },
-      { "name": "мука пшеничная", "quantity": 2, "unit": "ст. л.", "category": "grains" },
-      { "name": "подсолнечное масло", "quantity": 4, "unit": "ст. л.", "category": "oils" },
-      { "name": "сметана", "quantity": 150, "unit": "г", "category": "dairy" },
-      { "name": "соль", "quantity": 1, "unit": "ч. л.", "category": "spices" },
-      { "name": "перец чёрный молотый", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "картофель",
+        "quantity": 800,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "яйца",
+        "quantity": 1,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "мука пшеничная",
+        "quantity": 2,
+        "unit": "ст. л.",
+        "category": "grains"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 4,
+        "unit": "ст. л.",
+        "category": "oils"
+      },
+      {
+        "name": "сметана",
+        "quantity": 150,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "ч. л.",
+        "category": "spices"
+      },
+      {
+        "name": "перец чёрный молотый",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Натрите очищенный картофель и лук на мелкой тёрке.",
@@ -341,25 +1054,90 @@
   {
     "id": "cis-011",
     "title": "Гречка с грибами",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Рассыпчатая гречка с обжаренными шампиньонами и луком. Простой и сытный ужин или гарнир.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%93%D1%80%D0%B5%D1%87%D0%BD%D0%B5%D0%B2%D0%B0%D1%8F_%D0%BA%D0%B0%D1%88%D0%B0.jpg?width=900",
     "timeMinutes": 35,
     "difficulty": 1,
     "servings": 4,
-    "mealSlots": ["lunch", "dinner"],
-    "tags": ["гречка", "грибы", "ужин", "просто"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": true, "vegan": false, "glutenFree": true, "lactoseFree": false },
+    "mealSlots": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "гречка",
+      "грибы",
+      "ужин",
+      "просто"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": false
+    },
     "ingredients": [
-      { "name": "гречка", "quantity": 250, "unit": "г", "category": "grains" },
-      { "name": "грибы шампиньоны", "quantity": 300, "unit": "г", "category": "vegetables" },
-      { "name": "лук репчатый", "quantity": 150, "unit": "г", "category": "vegetables" },
-      { "name": "морковь", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "сливочное масло", "quantity": 40, "unit": "г", "category": "dairy" },
-      { "name": "подсолнечное масло", "quantity": 2, "unit": "ст. л.", "category": "oils" },
-      { "name": "укроп", "quantity": 1, "unit": "пучок", "category": "spices" },
-      { "name": "соль", "quantity": 1, "unit": "по вкусу", "category": "spices" },
-      { "name": "перец чёрный молотый", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "гречка",
+        "quantity": 250,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "грибы шампиньоны",
+        "quantity": 300,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "морковь",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "сливочное масло",
+        "quantity": 40,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 2,
+        "unit": "ст. л.",
+        "category": "oils"
+      },
+      {
+        "name": "укроп",
+        "quantity": 1,
+        "unit": "пучок",
+        "category": "spices"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      },
+      {
+        "name": "перец чёрный молотый",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Промойте гречку и отварите в подсоленной воде до готовности.",
@@ -373,25 +1151,90 @@
   {
     "id": "cis-012",
     "title": "Котлеты по-киевски",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Сочные куриные котлеты с тающим сливочным маслом внутри и золотистой хрустящей корочкой. Праздничное горячее блюдо.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Chicken_Kiev_5.jpg?width=900",
     "timeMinutes": 80,
     "difficulty": 3,
     "servings": 2,
-    "mealSlots": ["lunch", "dinner"],
-    "tags": ["курица", "жареное", "праздничное", "ужин"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": false, "vegan": false, "glutenFree": false, "lactoseFree": false },
+    "mealSlots": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "курица",
+      "жареное",
+      "праздничное",
+      "ужин"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
     "ingredients": [
-      { "name": "куриное филе", "quantity": 500, "unit": "г", "category": "poultry" },
-      { "name": "сливочное масло", "quantity": 100, "unit": "г", "category": "dairy" },
-      { "name": "яйца", "quantity": 2, "unit": "шт", "category": "eggs" },
-      { "name": "панировочные сухари", "quantity": 100, "unit": "г", "category": "grains" },
-      { "name": "мука пшеничная", "quantity": 60, "unit": "г", "category": "grains" },
-      { "name": "укроп", "quantity": 1, "unit": "пучок", "category": "spices" },
-      { "name": "подсолнечное масло", "quantity": 300, "unit": "мл", "category": "oils" },
-      { "name": "соль", "quantity": 1, "unit": "ч. л.", "category": "spices" },
-      { "name": "перец чёрный молотый", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "куриное филе",
+        "quantity": 500,
+        "unit": "г",
+        "category": "poultry"
+      },
+      {
+        "name": "сливочное масло",
+        "quantity": 100,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "яйца",
+        "quantity": 2,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "панировочные сухари",
+        "quantity": 100,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "мука пшеничная",
+        "quantity": 60,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "укроп",
+        "quantity": 1,
+        "unit": "пучок",
+        "category": "spices"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 300,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "ч. л.",
+        "category": "spices"
+      },
+      {
+        "name": "перец чёрный молотый",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Смешайте размягчённое сливочное масло с рубленым укропом и сформируйте два брусочка, уберите в морозилку.",
@@ -407,26 +1250,96 @@
   {
     "id": "cis-013",
     "title": "Бефстроганов",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Нежные полоски говядины в сметанном соусе с грибами. Классическое русское блюдо к пюре или пасте.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Beef_Stroganoff-01.jpg?width=900",
     "timeMinutes": 45,
     "difficulty": 2,
     "servings": 4,
-    "mealSlots": ["lunch", "dinner"],
-    "tags": ["говядина", "сливочный соус", "ужин", "классика"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": false, "vegan": false, "glutenFree": false, "lactoseFree": false },
+    "mealSlots": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "говядина",
+      "сливочный соус",
+      "ужин",
+      "классика"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
     "ingredients": [
-      { "name": "говядина", "quantity": 500, "unit": "г", "category": "meat" },
-      { "name": "лук репчатый", "quantity": 200, "unit": "г", "category": "vegetables" },
-      { "name": "грибы шампиньоны", "quantity": 200, "unit": "г", "category": "vegetables" },
-      { "name": "сметана", "quantity": 250, "unit": "г", "category": "dairy" },
-      { "name": "сливочное масло", "quantity": 30, "unit": "г", "category": "dairy" },
-      { "name": "мука пшеничная", "quantity": 1, "unit": "ст. л.", "category": "grains" },
-      { "name": "горчица", "quantity": 1, "unit": "ч. л.", "category": "sauces" },
-      { "name": "петрушка", "quantity": 1, "unit": "пучок", "category": "spices" },
-      { "name": "соль", "quantity": 1, "unit": "по вкусу", "category": "spices" },
-      { "name": "перец чёрный молотый", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "говядина",
+        "quantity": 500,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 200,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "грибы шампиньоны",
+        "quantity": 200,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "сметана",
+        "quantity": 250,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "сливочное масло",
+        "quantity": 30,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "мука пшеничная",
+        "quantity": 1,
+        "unit": "ст. л.",
+        "category": "grains"
+      },
+      {
+        "name": "горчица",
+        "quantity": 1,
+        "unit": "ч. л.",
+        "category": "sauces"
+      },
+      {
+        "name": "петрушка",
+        "quantity": 1,
+        "unit": "пучок",
+        "category": "spices"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      },
+      {
+        "name": "перец чёрный молотый",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Нарежьте говядину тонкими полосками поперёк волокон.",
@@ -440,24 +1353,84 @@
   {
     "id": "cis-014",
     "title": "Салат оливье",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Традиционный оливье с ветчиной, солёными огурцами и зелёным горошком. Главный салат праздничного стола.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%A1%D0%B0%D0%BB%D0%B0%D1%82_%D0%9E%D0%BB%D0%B8%D0%B2%D1%8C%D0%B5_03.jpg?width=900",
     "timeMinutes": 45,
     "difficulty": 1,
     "servings": 6,
-    "mealSlots": ["lunch", "snack"],
-    "tags": ["салат", "праздник", "новый год", "майонез"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": false, "vegan": false, "glutenFree": true, "lactoseFree": true },
+    "mealSlots": [
+      "lunch",
+      "snack"
+    ],
+    "tags": [
+      "салат",
+      "праздник",
+      "новый год",
+      "майонез"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
     "ingredients": [
-      { "name": "картофель", "quantity": 400, "unit": "г", "category": "vegetables" },
-      { "name": "морковь", "quantity": 200, "unit": "г", "category": "vegetables" },
-      { "name": "яйца", "quantity": 4, "unit": "шт", "category": "eggs" },
-      { "name": "ветчина", "quantity": 250, "unit": "г", "category": "meat" },
-      { "name": "огурец солёный", "quantity": 150, "unit": "г", "category": "vegetables" },
-      { "name": "зелёный горошек", "quantity": 150, "unit": "г", "category": "vegetables" },
-      { "name": "майонез", "quantity": 150, "unit": "г", "category": "sauces" },
-      { "name": "соль", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "картофель",
+        "quantity": 400,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "морковь",
+        "quantity": 200,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "яйца",
+        "quantity": 4,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "ветчина",
+        "quantity": 250,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "огурец солёный",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "зелёный горошек",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "майонез",
+        "quantity": 150,
+        "unit": "г",
+        "category": "sauces"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Отварите картофель, морковь и яйца, остудите и очистите.",
@@ -470,24 +1443,84 @@
   {
     "id": "cis-015",
     "title": "Винегрет",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Яркий винегрет со свёклой, солёными огурцами и горошком. Постный овощной салат с растительным маслом.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vinegret.jpg?width=900",
     "timeMinutes": 45,
     "difficulty": 1,
     "servings": 4,
-    "mealSlots": ["lunch", "snack"],
-    "tags": ["салат", "свёкла", "постный", "овощи"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": true, "vegan": true, "glutenFree": true, "lactoseFree": true },
+    "mealSlots": [
+      "lunch",
+      "snack"
+    ],
+    "tags": [
+      "салат",
+      "свёкла",
+      "постный",
+      "овощи"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": true,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
     "ingredients": [
-      { "name": "свёкла", "quantity": 300, "unit": "г", "category": "vegetables" },
-      { "name": "картофель", "quantity": 300, "unit": "г", "category": "vegetables" },
-      { "name": "морковь", "quantity": 150, "unit": "г", "category": "vegetables" },
-      { "name": "огурец солёный", "quantity": 150, "unit": "г", "category": "vegetables" },
-      { "name": "зелёный горошек", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "лук репчатый", "quantity": 80, "unit": "г", "category": "vegetables" },
-      { "name": "подсолнечное масло", "quantity": 3, "unit": "ст. л.", "category": "oils" },
-      { "name": "соль", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "свёкла",
+        "quantity": 300,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "картофель",
+        "quantity": 300,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "морковь",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "огурец солёный",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "зелёный горошек",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 80,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 3,
+        "unit": "ст. л.",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Отварите свёклу, картофель и морковь до готовности, остудите и очистите.",
@@ -500,24 +1533,84 @@
   {
     "id": "cis-016",
     "title": "Сельдь под шубой",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Слоёный салат из сельди, свёклы, картофеля и моркови под майонезом. Украшение любого застолья.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Selidi_pod_shuboi.jpg?width=900",
     "timeMinutes": 60,
     "difficulty": 2,
     "servings": 6,
-    "mealSlots": ["lunch", "snack"],
-    "tags": ["салат", "праздник", "рыба", "слоёный"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": false, "vegan": false, "glutenFree": true, "lactoseFree": true },
+    "mealSlots": [
+      "lunch",
+      "snack"
+    ],
+    "tags": [
+      "салат",
+      "праздник",
+      "рыба",
+      "слоёный"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
     "ingredients": [
-      { "name": "сельдь", "quantity": 350, "unit": "г", "category": "fish" },
-      { "name": "свёкла", "quantity": 400, "unit": "г", "category": "vegetables" },
-      { "name": "картофель", "quantity": 300, "unit": "г", "category": "vegetables" },
-      { "name": "морковь", "quantity": 200, "unit": "г", "category": "vegetables" },
-      { "name": "лук репчатый", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "яйца", "quantity": 3, "unit": "шт", "category": "eggs" },
-      { "name": "майонез", "quantity": 200, "unit": "г", "category": "sauces" },
-      { "name": "соль", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "сельдь",
+        "quantity": 350,
+        "unit": "г",
+        "category": "fish"
+      },
+      {
+        "name": "свёкла",
+        "quantity": 400,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "картофель",
+        "quantity": 300,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "морковь",
+        "quantity": 200,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "яйца",
+        "quantity": 3,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "майонез",
+        "quantity": 200,
+        "unit": "г",
+        "category": "sauces"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Отварите свёклу, картофель, морковь и яйца, остудите и очистите.",
@@ -531,26 +1624,96 @@
   {
     "id": "cis-017",
     "title": "Куриный суп с лапшой",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Домашний куриный суп с лапшой и овощами на прозрачном бульоне. Согревающий обед для всей семьи.",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Chicken_Noodle_Soup.jpg?width=900",
     "timeMinutes": 60,
     "difficulty": 1,
     "servings": 4,
-    "mealSlots": ["lunch", "dinner"],
-    "tags": ["суп", "курица", "лёгкий", "обед"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": false, "vegan": false, "glutenFree": false, "lactoseFree": true },
+    "mealSlots": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "суп",
+      "курица",
+      "лёгкий",
+      "обед"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": true
+    },
     "ingredients": [
-      { "name": "куриное филе", "quantity": 400, "unit": "г", "category": "poultry" },
-      { "name": "лапша", "quantity": 150, "unit": "г", "category": "grains" },
-      { "name": "картофель", "quantity": 250, "unit": "г", "category": "vegetables" },
-      { "name": "морковь", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "лук репчатый", "quantity": 100, "unit": "г", "category": "vegetables" },
-      { "name": "лавровый лист", "quantity": 2, "unit": "шт", "category": "spices" },
-      { "name": "подсолнечное масло", "quantity": 2, "unit": "ст. л.", "category": "oils" },
-      { "name": "укроп", "quantity": 1, "unit": "пучок", "category": "spices" },
-      { "name": "соль", "quantity": 1, "unit": "по вкусу", "category": "spices" },
-      { "name": "перец чёрный молотый", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "куриное филе",
+        "quantity": 400,
+        "unit": "г",
+        "category": "poultry"
+      },
+      {
+        "name": "лапша",
+        "quantity": 150,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "картофель",
+        "quantity": 250,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "морковь",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лавровый лист",
+        "quantity": 2,
+        "unit": "шт",
+        "category": "spices"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 2,
+        "unit": "ст. л.",
+        "category": "oils"
+      },
+      {
+        "name": "укроп",
+        "quantity": 1,
+        "unit": "пучок",
+        "category": "spices"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      },
+      {
+        "name": "перец чёрный молотый",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Залейте куриное филе водой и варите 25 минут, снимая пену.",
@@ -565,24 +1728,84 @@
   {
     "id": "cis-018",
     "title": "Чебуреки",
-    "cuisines": ["russian"],
+    "cuisines": [
+      "russian"
+    ],
     "description": "Хрустящие чебуреки с сочной мясной начинкой. Жарьте во фритюре до золотистой корочки и подавайте горячими.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%A7%D0%B5%D0%B1%D1%83%D1%80%D0%B5%D0%BA%D0%B8_%D0%B2_%D0%91%D0%B0%D1%88%D0%BA%D0%BE%D1%80%D1%82%D0%BE%D1%81%D1%82%D0%B0%D0%BD1.jpg?width=900",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/%D0%A7%D0%B5%D0%B1%D1%83%D1%80%D0%B5%D0%BA%D0%B8_%D0%B2_%D0%91%D0%B0%D1%88%D0%BA%D0%BE%D1%80%D1%82%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%B51.jpg/960px-%D0%A7%D0%B5%D0%B1%D1%83%D1%80%D0%B5%D0%BA%D0%B8_%D0%B2_%D0%91%D0%B0%D1%88%D0%BA%D0%BE%D1%80%D1%82%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%B51.jpg",
     "timeMinutes": 70,
     "difficulty": 2,
     "servings": 4,
-    "mealSlots": ["lunch", "dinner"],
-    "tags": ["жареное", "мясо", "тесто", "сытно"],
-    "dietFlags": { "highProtein": false, "lowCalorie": false, "lowCarb": false, "lowFat": false, "highFiber": false, "vegetarian": false, "vegan": false, "glutenFree": false, "lactoseFree": true },
+    "mealSlots": [
+      "lunch",
+      "dinner"
+    ],
+    "tags": [
+      "жареное",
+      "мясо",
+      "тесто",
+      "сытно"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": true
+    },
     "ingredients": [
-      { "name": "мука пшеничная", "quantity": 450, "unit": "г", "category": "grains" },
-      { "name": "вода", "quantity": 200, "unit": "мл", "category": "other" },
-      { "name": "фарш говяжий", "quantity": 250, "unit": "г", "category": "meat" },
-      { "name": "фарш свиной", "quantity": 150, "unit": "г", "category": "meat" },
-      { "name": "лук репчатый", "quantity": 150, "unit": "г", "category": "vegetables" },
-      { "name": "подсолнечное масло", "quantity": 300, "unit": "мл", "category": "oils" },
-      { "name": "соль", "quantity": 1, "unit": "ч. л.", "category": "spices" },
-      { "name": "перец чёрный молотый", "quantity": 1, "unit": "по вкусу", "category": "spices" }
+      {
+        "name": "мука пшеничная",
+        "quantity": 450,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "вода",
+        "quantity": 200,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "фарш говяжий",
+        "quantity": 250,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "фарш свиной",
+        "quantity": 150,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 300,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "ч. л.",
+        "category": "spices"
+      },
+      {
+        "name": "перец чёрный молотый",
+        "quantity": 1,
+        "unit": "по вкусу",
+        "category": "spices"
+      }
     ],
     "steps": [
       "Замесите тесто из муки, тёплой воды и щепотки соли, оставьте на 30 минут.",
