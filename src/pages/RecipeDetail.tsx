@@ -1,20 +1,20 @@
 // ============ Карточка рецепта с пересчётом порций ============
 
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ChefHat, Clock, Heart, Users, Wallet } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, ChefHat, Clock, Heart, Info, Users, Wallet } from 'lucide-react';
 import { getRecipe } from '../lib/recipesData';
-import { cuisineLabel } from '../lib/recipesData';
+import { cuisineEmoji, cuisineLabel } from '../lib/recipesData';
 import { INGREDIENT_CATEGORIES, MEAL_SLOTS } from '../lib/types';
 import { Badge, Button, Card, EmptyState, NutritionBadges, SmartImage, Stepper } from '../components/ui';
 import { useAppStore } from '../lib/store';
 import { cls, fmtGrams, fmtMoney, fmtTime, plural } from '../lib/format';
-import { basePricePerKg, estimateRecipeCost } from '../lib/prices';
-import { unitToGrams } from '../lib/nutrition';
+import { estimateItemTotal, estimateRecipeCost } from '../lib/prices';
 import { difficultyLabel } from '../components/RecipeCard';
 
 export function RecipeDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const recipe = getRecipe(id ?? '');
   const [servings, setServings] = useState(recipe?.servings ?? 2);
   const isFav = useAppStore((s) => s.preferences.favorites.includes(id ?? ''));
@@ -54,15 +54,30 @@ export function RecipeDetailPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <Link to="/recipes" className="mb-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-ink-400 hover:text-brand-700">
-        <ArrowLeft size={14} /> Все рецепты
-      </Link>
+      <div className="mb-4 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/recipes'))}
+          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-ink-400 transition hover:text-brand-700"
+        >
+          <ArrowLeft size={14} /> Назад
+        </button>
+        <Link to="/recipes" className="inline-flex items-center gap-1.5 text-xs font-extrabold text-ink-400 hover:text-brand-700">
+          Все рецепты
+        </Link>
+      </div>
 
       {/* Шапка */}
       <div className="card animate-fade-up overflow-hidden">
         <div className="grid lg:grid-cols-[1.1fr_1fr]">
           <div className="relative">
-            <SmartImage src={recipe.image} alt={recipe.title} className="h-64 w-full lg:h-full lg:min-h-[420px]" />
+            <SmartImage
+              src={recipe.image}
+              alt={recipe.title}
+              emoji={cuisineEmoji(recipe)}
+              label={cuisineLabel(recipe.cuisines[0])}
+              className="h-64 w-full lg:h-full lg:min-h-[420px]"
+            />
           </div>
           <div className="flex flex-col p-6 sm:p-8">
             <div className="flex flex-wrap gap-2">
@@ -120,25 +135,37 @@ export function RecipeDetailPage() {
           <p className="mt-2 text-xs font-semibold text-ink-400">
             Вес автоматически пересчитывается: база {recipe.servings} {plural(recipe.servings, 'порция', 'порции', 'порций')} → сейчас {servings} {plural(servings, 'порция', 'порции', 'порций')} (×{scaled.factor.toFixed(2)})
           </p>
+          <p className="mt-2 flex items-start gap-1.5 rounded-2xl bg-brand-50 px-3.5 py-2.5 text-[11px] font-bold text-brand-800">
+            <Info size={13} className="mt-0.5 shrink-0" />
+            Когда вы утверждаете меню, ингредиенты всех блюд автоматически попадают в единый список покупок — одинаковые
+            продукты суммируются.
+          </p>
           <ul className="mt-5 divide-y divide-ink-900/5">
-            {scaled.ingredients.map((ing, i) => (
-              <li key={i} className="flex items-center justify-between gap-3 py-2.5">
-                <span className="flex items-center gap-2.5 text-sm font-bold text-ink-800">
-                  <span className="text-base">
-                    {INGREDIENT_CATEGORIES.find((c) => c.id === ing.category)?.emoji ?? '📦'}
+            {scaled.ingredients.map((ing, i) => {
+              const est = estimateItemTotal(ing.name, ing.category, ing.quantity, ing.unit);
+              return (
+                <li key={i} className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="flex items-center gap-2.5 text-sm font-bold text-ink-800">
+                    <span className="text-base">
+                      {INGREDIENT_CATEGORIES.find((c) => c.id === ing.category)?.emoji ?? '📦'}
+                    </span>
+                    {ing.name}
                   </span>
-                  {ing.name}
-                </span>
-                <span className="flex items-center gap-3">
-                  <span className="text-xs font-semibold text-ink-300">
-                    ≈ {fmtMoney((unitToGrams(ing.quantity, ing.unit, ing.category, ing.name) / 1000) * basePricePerKg(ing.name, ing.category))}
+                  <span className="flex items-center gap-3">
+                    <span className="text-xs font-semibold text-ink-300">
+                      {est.kind === 'pack'
+                        ? `${est.packsNeeded} ${est.packsNeeded === 1 ? 'уп.' : 'уп.'} × ${est.packSize} ${est.packUnit}`
+                        : `${fmtGrams(ing.quantity, ing.unit)}`}
+                      {' · '}
+                      <span className="font-bold text-ink-500">≈ {fmtMoney(est.cost)}</span>
+                    </span>
+                    <span className="rounded-xl bg-cream-100 px-2.5 py-1 text-sm font-extrabold text-ink-900 tabular-nums">
+                      {fmtGrams(ing.quantity, ing.unit)}
+                    </span>
                   </span>
-                  <span className="rounded-xl bg-cream-100 px-2.5 py-1 text-sm font-extrabold text-ink-900 tabular-nums">
-                    {fmtGrams(ing.quantity, ing.unit)}
-                  </span>
-                </span>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
           <p className="mt-4 flex items-center justify-between rounded-2xl bg-brand-50 px-4 py-3 text-sm font-extrabold text-brand-800">
             <span>≈ Стоимость всех ингредиентов</span>
