@@ -17,13 +17,14 @@ import {
 } from 'lucide-react';
 import type { MealPlan, MealSlot, PlanDay, PlanVariant, WizardSettings } from '../lib/types';
 import { DIET_MODES, MEAL_SLOTS } from '../lib/types';
-import { candidatePool, getRecipe, RECIPES, type IndexedRecipe } from '../lib/recipesData';
+import { candidatePool, cuisineEmoji, cuisineLabel, getRecipe, RECIPES, type IndexedRecipe } from '../lib/recipesData';
 import { regenerateDay } from '../lib/ai/demoGenerator';
 import { getSwapOptions } from '../lib/ingredientSwaps';
 import { useAppStore } from '../lib/store';
-import { Badge, Button, Card, EmptyState, KcalPill, Modal, NutritionBadges, SmartImage } from '../components/ui';
+import { Badge, Button, Card, EmptyState, Modal, SmartImage } from '../components/ui';
 import { fmtDayLabel, fmtMoney, fmtTime, plural, weekdayShort } from '../lib/format';
 import { difficultyLabel } from '../components/RecipeCard';
+import { BookOpen, Info } from 'lucide-react';
 
 const byId = new Map(RECIPES.map((r) => [r.id, r]));
 
@@ -201,6 +202,8 @@ export function PlanDetailPage() {
         ))}
       </div>
 
+      <PlanHintBar />
+
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         {/* Дни */}
         <div className="space-y-3">
@@ -361,16 +364,22 @@ function MealRow({
 }) {
   const slotInfo = MEAL_SLOTS.find((s) => s.id === meal.slot);
   return (
-    <div className="card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
-      <Link to={`/recipes/${recipe.id}`} className="flex flex-1 items-center gap-3">
+    <div className="card group flex cursor-pointer flex-col gap-3 p-3 transition-all hover:border-brand-300 hover:shadow-lift active:scale-[0.995] sm:flex-row sm:items-center">
+      <Link to={`/recipes/${recipe.id}`} className="flex flex-1 items-center gap-3" title={`Открыть рецепт: ${recipe.title}`}>
         <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-2xl">
-          <SmartImage src={recipe.image} alt={recipe.title} className="h-full w-full" />
+          <SmartImage
+            src={recipe.image}
+            alt={recipe.title}
+            emoji={cuisineEmoji(recipe)}
+            label={cuisineLabel(recipe.cuisines[0])}
+            className="h-full w-full transition-transform duration-300 group-hover:scale-105"
+          />
         </div>
         <div className="min-w-0">
           <p className="text-[11px] font-extrabold tracking-wider text-brand-600 uppercase">
             {slotInfo?.emoji} {slotInfo?.label}
           </p>
-          <p className="truncate font-display text-base font-semibold text-ink-900">{recipe.title}</p>
+          <p className="truncate font-display text-base font-semibold text-ink-900 group-hover:text-brand-700">{recipe.title}</p>
           <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs font-bold text-ink-400">
             <span>{fmtTime(recipe.timeMinutes)}</span>
             <span>{difficultyLabel(recipe.difficulty)}</span>
@@ -382,15 +391,46 @@ function MealRow({
         </div>
       </Link>
       <div className="flex items-center gap-1.5">
+        <Link
+          to={`/recipes/${recipe.id}`}
+          className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-brand-700 transition hover:bg-brand-50"
+        >
+          <BookOpen size={14} /> Рецепт
+        </Link>
         <button type="button" className="btn-icon" title="В избранное" onClick={onFavorite}>
           <Heart size={15} className={isFav ? 'fill-red-500 text-red-500' : ''} />
         </button>
-        <button type="button" className="btn-icon" title="Заменить ингредиент" onClick={onSwap}>
+        <button type="button" className="btn-icon" title="Заменить ингредиент в этом блюде" onClick={onSwap}>
           <ArrowLeftRight size={15} />
         </button>
-        <button type="button" className="btn-ghost btn-sm" title="Заменить блюдо" onClick={onReplace}>
+        <button type="button" className="btn-ghost btn-sm" title="Заменить это блюдо другим" onClick={onReplace}>
           <Repeat size={14} /> Заменить
         </button>
+      </div>
+    </div>
+  );
+}
+
+const PLAN_HINTS = [
+  { emoji: '🖱️', text: 'Нажмите на блюдо — откроется рецепт с КБЖУ и шагами' },
+  { emoji: '🔄', text: 'Кнопка «Заменить» меняет блюдо на альтернативу' },
+  { emoji: '⇄', text: 'Иконка замены меняет отдельный ингредиент' },
+  { emoji: '⚖️', text: 'Число порций меняется на странице рецепта — веса пересчитаются' },
+  { emoji: '🛒', text: 'После утверждения ингредиенты сами соберутся в список покупок' },
+];
+
+function PlanHintBar() {
+  return (
+    <div className="mb-6 rounded-3xl border border-brand-100 bg-brand-50/60 px-5 py-4">
+      <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-brand-700 uppercase">
+        <Info size={13} /> Подсказки
+      </p>
+      <div className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1.5">
+        {PLAN_HINTS.map((h) => (
+          <span key={h.text} className="text-xs font-semibold text-ink-600">
+            {h.emoji} {h.text}
+          </span>
+        ))}
       </div>
     </div>
   );
