@@ -97,19 +97,44 @@ async function uploadFiles(owner, repo, files, branch, baseDir, prefix) {
     const full = path.join(baseDir, rel);
     const content = fs.readFileSync(full).toString('base64');
     const urlPath = `/repos/${owner}/${repo}/contents/${encodeURIComponent(prefix + rel)}`;
+    const body = { message: `deploy: ${prefix + rel}`, content, branch };
     try {
-      await api('PUT', urlPath, {
-        message: `deploy: ${prefix + rel}`,
-        content,
-        branch,
-      });
-      n++;
-      if (n % 20 === 0) console.log(`  загружено ${n}/${files.length} файлов…`);
+      await api('PUT', urlPath, body);
     } catch (e) {
-      throw new Error(`Файл ${prefix + rel}: ${e.message}`);
+      // Файл уже существует в ветке — нужно обновление с sha
+      if (e.message.includes("sha\" wasn't supplied")) {
+        const existing = await api('GET', `${urlPath}?ref=${branch}`);
+        body.sha = existing.sha;
+        await api('PUT', urlPath, body);
+      } else {
+        throw new Error(`Файл ${prefix + rel}: ${e.message}`);
+      }
     }
+    n++;
+    if (n % 20 === 0) console.log(`  загружено ${n}/${files.length} файлов…`);
   }
   console.log(`  готово: ${n} файлов в ветку «${branch}»`);
+}
+
+/** Создаёт/пересоздаёт пустую ветку gh-pages (orphan-коммит с пустым деревом) */
+async function resetGhPagesBranch(owner, repo) {
+  const refPath = `/repos/${owner}/${repo}/git/refs/heads/gh-pages`;
+  try {
+    await api('DELETE', refPath);
+    console.log('   удалена старая ветка gh-pages');
+  } catch {
+    /* ветки ещё не было */
+  }
+  const emptyTree = await api('POST', `/repos/${owner}/${repo}/git/trees`, { tree: [] });
+  const commit = await api('POST', `/repos/${owner}/${repo}/git/commits`, {
+    message: 'gh-pages: site root',
+    tree: emptyTree.sha,
+  });
+  await api('POST', `/repos/${owner}/${repo}/git/refs`, {
+    ref: 'refs/heads/gh-pages',
+    sha: commit.sha,
+  });
+  console.log('   создана пустая ветка gh-pages');
 }
 
 (async () => {
@@ -140,15 +165,7 @@ async function uploadFiles(owner, repo, files, branch, baseDir, prefix) {
   await uploadFiles(owner, repoName, sourceFiles, 'main', root, '');
 
   console.log('4/5 Собираем ветку gh-pages из dist/…');
-  const mainRef = await api('GET', `/repos/${owner}/${repoName}/git/refs/heads/main`);
-  try {
-    await api('POST', `/repos/${owner}/${repoName}/git/refs`, {
-      ref: 'refs/heads/gh-pages',
-      sha: mainRef.object.sha,
-    });
-  } catch (e) {
-    if (!e.message.includes('422')) throw e;
-  }
+  await resetGhPagesBranch(owner, repoName);
   const distFiles = collectDistFiles();
   await uploadFiles(owner, repoName, distFiles, 'gh-pages', path.join(root, 'dist'), '');
 
