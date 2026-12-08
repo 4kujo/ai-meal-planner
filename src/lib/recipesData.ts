@@ -64,6 +64,11 @@ export function cuisineLabel(id: CuisineId): string {
   return CUISINES.find((c) => c.id === id)?.label ?? id;
 }
 
+/** Эмодзи кухни блюда (для резервных изображений) */
+export function cuisineEmoji(r: Pick<Recipe, 'cuisines'>): string {
+  return CUISINES.find((c) => c.id === r.cuisines[0])?.emoji ?? '🍽️';
+}
+
 export interface FilterOptions {
   cuisines?: CuisineId[];
   customTheme?: string;
