@@ -1,11 +1,54 @@
 // ============ Главная страница ============
 
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChefHat, Leaf, ShoppingBasket, Sparkles, Store, Wallet } from 'lucide-react';
+import { ArrowRight, ChefHat, Info, Leaf, ShoppingBasket, Sparkles, Store, Wallet, X } from 'lucide-react';
 import { CUISINES, MEAL_SLOTS } from '../lib/types';
-import { RECIPES } from '../lib/recipesData';
+import { RECIPES, cuisineEmoji, cuisineLabel } from '../lib/recipesData';
 import { Badge, Card, SmartImage } from '../components/ui';
 import { RecipeCard } from '../components/RecipeCard';
+import { useEffect, useState } from 'react';
+
+/** Одноразовая подсказка для нового пользователя */
+function OnboardingHint() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem('amp-onboarding-seen')) setVisible(true);
+    } catch {
+      /* приватный режим */
+    }
+  }, []);
+  if (!visible) return null;
+  const close = () => {
+    setVisible(false);
+    try {
+      localStorage.setItem('amp-onboarding-seen', '1');
+    } catch {
+      /* ignore */
+    }
+  };
+  return (
+    <div className="mx-auto mb-8 max-w-7xl px-4 sm:px-6">
+      <div className="animate-fade-up rounded-3xl border border-brand-200 bg-brand-50/80 px-5 py-4">
+        <div className="flex items-start justify-between gap-3">
+          <p className="flex items-center gap-2 text-sm font-extrabold text-brand-800">
+            <Info size={15} className="shrink-0" /> Как пользоваться сервисом
+          </p>
+          <button type="button" onClick={close} className="btn-icon h-7 w-7 shrink-0" aria-label="Скрыть подсказку">
+            <X size={15} />
+          </button>
+        </div>
+        <div className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1.5 text-xs font-semibold text-ink-600">
+          <span>🖱️ Карточки блюд кликабельны — нажмите, чтобы открыть рецепт</span>
+          <span>✨ Составьте меню за 5 шагов в разделе «Создать меню»</span>
+          <span>🔄 Любое блюдо и ингредиент можно заменить</span>
+          <span>🛒 Ингредиенты сами соберутся в список покупок</span>
+          <span>💰 В «Сравнении магазинов» видно, где выгоднее</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const STEPS = [
   { emoji: '🍜', title: 'Выберите кухню', text: 'Русская, итальянская, азиатская, ПП и ещё 6 направлений или своя тематика' },
@@ -34,8 +77,7 @@ export function HomePage() {
   return (
     <div>
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-brand-100/60 blur-3xl" />
+      <section className="relative overflow-hidden">        <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-brand-100/60 blur-3xl" />
         <div className="pointer-events-none absolute top-40 -left-32 h-80 w-80 rounded-full bg-amber-100/50 blur-3xl" />
         <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:pt-20 lg:pb-24">
           <div className="animate-fade-up">
@@ -72,7 +114,13 @@ export function HomePage() {
                 { r: RECIPES[17], cls: 'mt-10' },
               ].map(({ r, cls }, i) => (
                 <div key={r.id} className={`card overflow-hidden ${cls} animate-fade-up`} style={{ animationDelay: `${i * 120}ms` }}>
-                  <SmartImage src={r.image} alt={r.title} className="aspect-[4/3] w-full" />
+                  <SmartImage
+                    src={r.image}
+                    alt={r.title}
+                    emoji={cuisineEmoji(r)}
+                    label={cuisineLabel(r.cuisines[0])}
+                    className="aspect-[4/3] w-full"
+                  />
                   <p className="px-4 py-3 text-sm font-bold text-ink-800">{r.title}</p>
                 </div>
               ))}
@@ -90,6 +138,7 @@ export function HomePage() {
 
       {/* КУХНИ */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
+        <OnboardingHint />
         <div className="flex flex-wrap justify-center gap-2">
           {CUISINES.map((c) => (
             <Link key={c.id} to={`/wizard?cuisine=${c.id}`} className="chip bg-white text-ink-700 shadow-soft transition hover:-translate-y-0.5 hover:text-brand-700">
