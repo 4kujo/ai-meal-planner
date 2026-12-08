@@ -1,10 +1,10 @@
 // ============ Карточка рецепта (общая для каталога и подборок) ============
 
 import { Link } from 'react-router-dom';
-import { Clock, Flame, Heart, Star } from 'lucide-react';
+import { BookOpen, Clock, Flame, Heart, Star } from 'lucide-react';
 import type { IndexedRecipe } from '../lib/recipesData';
-import { cuisineLabel } from '../lib/recipesData';
-import { fmtMoney, fmtTime, plural } from '../lib/format';
+import { cuisineEmoji, cuisineLabel } from '../lib/recipesData';
+import { fmtMoney, fmtTime } from '../lib/format';
 import { Badge, KcalPill, SmartImage } from './ui';
 import { useAppStore } from '../lib/store';
 
@@ -18,16 +18,24 @@ export function RecipeCard({ recipe, index = 0 }: { recipe: IndexedRecipe; index
 
   return (
     <article
-      className="card card-hover group relative animate-fade-up overflow-hidden"
+      className="card card-hover group relative animate-fade-up cursor-pointer overflow-hidden active:scale-[0.99]"
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
     >
-      <Link to={`/recipes/${recipe.id}`} className="block">
+      <Link to={`/recipes/${recipe.id}`} className="block" title={`Открыть рецепт: ${recipe.title}`}>
         <div className="relative aspect-[4/3] overflow-hidden">
           <SmartImage
             src={recipe.image}
             alt={recipe.title}
+            emoji={cuisineEmoji(recipe)}
+            label={cuisineLabel(recipe.cuisines[0])}
             className="h-full w-full transition-transform duration-500 group-hover:scale-105"
           />
+          {/* Подсказка: карточка кликабельна */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-900/55 to-transparent px-3 pt-10 pb-2.5 opacity-100 transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100">
+            <span className="flex items-center gap-1.5 text-xs font-extrabold text-white">
+              <BookOpen size={13} /> Нажмите, чтобы открыть рецепт
+            </span>
+          </div>
           <div className="absolute top-3 left-3">
             <KcalPill kcal={recipe.nutrition.kcal} />
           </div>
@@ -66,9 +74,9 @@ export function RecipeCard({ recipe, index = 0 }: { recipe: IndexedRecipe; index
           </span>
           <span className="ml-auto font-extrabold text-ink-800">≈ {fmtMoney(recipe.pricePerServing)}</span>
         </div>
-        <p className="mt-1 text-[11px] font-semibold text-ink-300">
-          {recipe.servings} {plural(recipe.servings, 'порция', 'порции', 'порций')} · {fmtTime(recipe.timeMinutes)}
-        </p>
+        <Link to={`/recipes/${recipe.id}`} className="mt-2.5 inline-flex items-center gap-1 text-xs font-extrabold text-brand-700 opacity-90 transition group-hover:opacity-100">
+          <BookOpen size={13} /> Открыть рецепт
+        </Link>
       </div>
     </article>
   );
