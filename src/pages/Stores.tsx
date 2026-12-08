@@ -2,16 +2,21 @@
 
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, ChevronDown, PiggyBank, ShoppingCart, Store as StoreIcon } from 'lucide-react';
+import { BadgeCheck, ChevronDown, PiggyBank, ShoppingCart } from 'lucide-react';
 import type { ComparisonResult, StoreId } from '../lib/types';
 import { STORES } from '../lib/types';
 import { compareShoppingList } from '../lib/prices';
 import { useAppStore } from '../lib/store';
-import { Badge, Button, Card, EmptyState, Field, ProgressBar, SectionHeader, Select, Skeleton, Stepper } from '../components/ui';
+import { Badge, Button, Card, EmptyState, Field, SectionHeader, Select, Skeleton, Stepper } from '../components/ui';
 import { cls, fmtGrams, fmtMoney } from '../lib/format';
 import { DemoNotice } from '../components/Layout';
 
 const storeById = (id: StoreId) => STORES.find((s) => s.id === id)!;
+
+function fmtUpdatedAt(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
 
 export function StoresPage() {
   const items = useAppStore((s) => s.shopping.items);
@@ -28,9 +33,13 @@ export function StoresPage() {
     setLoading(true);
     setResult(null);
     try {
-      const res = await compareShoppingList(items, mode, { extraCostPerStore: extraCost, maxStores: mode === 'split' ? maxStores : 1 });
+      const res = await compareShoppingList(items, mode, {
+        extraCostPerStore: extraCost,
+        maxStores: mode === 'split' ? maxStores : 1,
+      });
       setResult(res);
     } catch (e) {
+      // ошибка запроса цен — показываем как есть (данные не выдумываем)
       setResult(null);
     } finally {
       setLoading(false);
@@ -75,7 +84,7 @@ export function StoresPage() {
           onClick={() => setMode('split')}
           emoji="🧠"
           title="Максимальная экономия"
-          text="ИИ распределит продукты по магазинам с учётом наличия и затрат на дорогу"
+          text="Распределим продукты по магазинам с учётом наличия и затрат на дорогу"
         />
       </div>
 
@@ -85,9 +94,7 @@ export function StoresPage() {
           {mode === 'split' && (
             <>
               <Field label="Доп. расходы за каждый магазин" hint="Дорога и время — добавляются за каждый магазин после первого">
-                <div className="flex items-center gap-3">
-                  <Stepper value={extraCost} onChange={setExtraCost} min={0} max={1000} step={50} suffix="₽" />
-                </div>
+                <Stepper value={extraCost} onChange={setExtraCost} min={0} max={1000} step={50} suffix="₽" />
               </Field>
               <Field label="Максимум магазинов">
                 <Select value={maxStores} onChange={(e) => setMaxStores(Number(e.target.value))}>
@@ -107,8 +114,8 @@ export function StoresPage() {
           </div>
         </div>
         <p className="mt-4 text-xs font-bold text-amber-700">
-          🧪 Демо-режим: цены — ориентировочная оценка, наличие — имитация. Для реальных данных подключите API магазинов
-          через серверный прокси (см. README).
+          🧪 Демо-режим: цены и наличие — типичные ориентиры розницы (ДЕМО), а не актуальные каталоги магазинов. Для
+          реальных данных подключите API магазинов через серверный прокси (см. README).
         </p>
       </Card>
 
@@ -129,7 +136,9 @@ export function StoresPage() {
       )}
 
       {/* Результат: одна корзина */}
-      {result && result.mode === 'single' && <SingleResult result={result} openStore={openStore} setOpenStore={setOpenStore} />}
+      {result && result.mode === 'single' && (
+        <SingleResult result={result} openStore={openStore} setOpenStore={setOpenStore} />
+      )}
 
       {/* Результат: распределение */}
       {result && result.mode === 'split' && <SplitResult result={result} />}
@@ -161,6 +170,7 @@ function ModeCard({ active, onClick, emoji, title, text }: { active: boolean; on
   );
 }
 
+/** Цена + количество: для упаковок и для весовых */
 function SingleResult({
   result,
   openStore,
@@ -171,14 +181,14 @@ function SingleResult({
   setOpenStore: (s: StoreId | null) => void;
 }) {
   const sorted = [...result.baskets].sort((a, b) => a.total - b.total);
-  const best = sorted[0];
+  const hasLeader = result.leaderStoreId !== null;
 
   return (
     <div className="space-y-4">
       {/* Таблица сравнения */}
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
+          <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-ink-900/5 bg-cream-50/70 text-left text-xs font-extrabold tracking-wider text-ink-400 uppercase">
                 <th className="px-5 py-3.5">Магазин</th>
@@ -190,7 +200,7 @@ function SingleResult({
             <tbody>
               {sorted.map((b) => {
                 const store = storeById(b.storeId);
-                const isBest = b.storeId === best.storeId;
+                const isBest = hasLeader && b.storeId === result.leaderStoreId;
                 return (
                   <tr key={b.storeId} className={cls('border-b border-ink-900/5 last:border-0', isBest && 'bg-brand-50/60')}>
                     <td className="px-5 py-4">
@@ -211,13 +221,30 @@ function SingleResult({
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-lg font-extrabold text-ink-900 tabular-nums">{fmtMoney(b.total)}</td>
-                    <td className="px-5 py-4 font-bold text-ink-500 tabular-nums">{isBest ? '—' : `+${fmtMoney(b.savingsVsBest)}`}</td>
+                    <td className="px-5 py-4">
+                      <p className="text-lg font-extrabold text-ink-900 tabular-nums">
+                        {fmtMoney(b.total)}
+                        {!b.allInStock && <span className="ml-1 text-xs font-bold text-ink-300">(неполная)</span>}
+                      </p>
+                    </td>
+                    <td className="px-5 py-4 font-bold text-ink-500 tabular-nums">
+                      {isBest || !hasLeader ? (
+                        '—'
+                      ) : (
+                        <span>
+                          +{fmtMoney(b.savingsVsBest)}{' '}
+                          <span className="text-xs font-semibold text-ink-300">({b.savingsPercent}%)</span>
+                        </span>
+                      )}
+                    </td>
                     <td className="px-5 py-4">
                       {b.allInStock ? (
                         <Badge tone="green">всё в наличии</Badge>
                       ) : (
-                        <Badge tone="red">{b.missingCount} нет в наличии</Badge>
+                        <div className="flex flex-wrap gap-1.5">
+                          {b.missingCount > 0 && <Badge tone="red">{b.missingCount} нет в наличии</Badge>}
+                          {b.noPriceCount > 0 && <Badge tone="amber">{b.noPriceCount} без цены</Badge>}
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -227,8 +254,15 @@ function SingleResult({
           </table>
         </div>
         <p className="border-t border-ink-900/5 bg-amber-50/70 px-5 py-3 text-xs font-bold text-amber-800">
-          🧪 DEMO: цены сгенерированы как ориентировочная оценка и могут отличаться от реальных каталогов магазинов.
+          🧪 DEMO: цены и наличие — ориентиры демо-каталога, обновлён {fmtUpdatedAt(result.updatedAt)}. Они могут
+          отличаться от реальных каталогов магазинов.
         </p>
+        {!hasLeader && (
+          <p className="border-t border-ink-900/5 bg-red-50/60 px-5 py-3 text-xs font-bold text-red-700">
+            ⚠️ Ни в одном магазине нет полного набора товаров — сравните наличие ниже. Магазин не помечается самым
+            выгодным, если в нём отсутствуют нужные товары.
+          </p>
+        )}
       </Card>
 
       {/* Детализация по магазинам */}
@@ -244,7 +278,9 @@ function SingleResult({
                 </span>
                 <div>
                   <p className="font-display text-base font-semibold text-ink-900">{store.name}</p>
-                  <p className="text-xs font-bold text-ink-400">{b.offers.length} позиций · {fmtMoney(b.total)}</p>
+                  <p className="text-xs font-bold text-ink-400">
+                    {b.offers.length} позиций · {fmtMoney(b.total)} · обновлено {fmtUpdatedAt(result.updatedAt)}
+                  </p>
                 </div>
               </div>
               <ChevronDown size={18} className={cls('text-ink-300 transition-transform', open && 'rotate-180')} />
@@ -252,17 +288,49 @@ function SingleResult({
             {open && (
               <div className="divide-y divide-ink-900/5 border-t border-ink-900/5">
                 {b.offers.map((o) => (
-                  <div key={o.productName} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className={cls('font-bold', o.price === null ? 'text-ink-300' : 'text-ink-800')}>{o.productName}</span>
-                      {o.isAnalog && o.analogOf && (
-                        <Badge tone="blue">аналог: {o.analogOf}</Badge>
+                  <div key={o.productName} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={cls('font-bold', o.status === 'missing' ? 'text-ink-300' : 'text-ink-800')}>
+                          {o.productName}
+                        </span>
+                        {o.attributes.length > 0 && (
+                          <span className="text-[11px] font-semibold text-ink-300">({o.attributes.join(', ')})</span>
+                        )}
+                        {o.status === 'analog' && o.analogOf && <Badge tone="blue">аналог: {o.analogOf}</Badge>}
+                        {o.status === 'missing' && <Badge tone="red">нет в наличии</Badge>}
+                        {o.status === 'no-price' && <Badge tone="amber">нет данных о цене</Badge>}
+                      </div>
+                      {o.status !== 'missing' && o.status !== 'no-price' && (
+                        <p className="mt-0.5 text-[11px] font-semibold text-ink-400">
+                          нужно {fmtGrams(o.neededAmount, o.neededUnit === 'шт' ? 'шт' : o.neededUnit === 'мл' ? 'мл' : 'г')}
+                          {o.kind === 'pack' && o.packsNeeded !== null && (
+                            <>
+                              {' · упаковка '}
+                              <span className="font-bold text-ink-500">{o.packSize} {o.packUnit}</span>
+                              {' · цена '}
+                              <span className="font-bold text-ink-500">{fmtMoney(o.pricePerPack ?? 0)}/уп</span>
+                              {' · берём '}
+                              <span className="font-extrabold text-brand-700">{o.packsNeeded} уп.</span>
+                            </>
+                          )}
+                          {o.kind === 'weight' && (
+                            <>
+                              {' · цена '}
+                              <span className="font-bold text-ink-500">{fmtMoney(o.pricePerKg ?? 0)}/кг</span>
+                            </>
+                          )}
+                        </p>
                       )}
-                      {!o.inStock && !o.isAnalog && <Badge tone="red">нет в наличии</Badge>}
                     </div>
                     <span className="shrink-0 text-sm font-extrabold text-ink-900 tabular-nums">
-                      {o.price === null ? '—' : `${fmtMoney(o.price)}`}
-                      <span className="ml-1.5 text-xs font-semibold text-ink-300">{fmtGrams(o.qty, o.unit)}</span>
+                      {o.status === 'missing' ? (
+                        <span className="text-xs font-bold text-red-500">нет в наличии</span>
+                      ) : o.status === 'no-price' ? (
+                        <span className="text-xs font-bold text-amber-600">нет данных</span>
+                      ) : (
+                        fmtMoney(o.totalCost ?? 0)
+                      )}
                     </span>
                   </div>
                 ))}
@@ -286,6 +354,7 @@ function SplitResult({ result }: { result: ComparisonResult }) {
   }, [result.allocation]);
 
   const saved = result.savingsVsSingleBest ?? 0;
+  const savedPercent = result.savingsPercentVsSingleBest ?? 0;
 
   return (
     <div className="space-y-4">
@@ -307,20 +376,23 @@ function SplitResult({ result }: { result: ComparisonResult }) {
             <p className="text-xs font-extrabold tracking-wider text-brand-700/70 uppercase">Экономия против одной корзины</p>
             <p className={cls('mt-1 font-display text-3xl font-semibold', saved >= 0 ? 'text-brand-600' : 'text-red-500')}>
               {saved >= 0 ? fmtMoney(saved) : `−${fmtMoney(-saved)}`}
+              {saved >= 0 && <span className="text-base"> ({savedPercent}%)</span>}
             </p>
-            <p className="text-xs font-semibold text-ink-400">{saved >= 0 ? 'выгоднее распределить покупки' : 'выгоднее купить всё в одном месте'}</p>
+            <p className="text-xs font-semibold text-ink-400">
+              {saved >= 0 ? 'выгоднее распределить покупки' : 'выгоднее купить всё в одном месте'}
+            </p>
           </div>
         </div>
         {saved < 0 && (
           <p className="mt-4 flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-xs font-bold text-ink-600">
-            <PiggyBank size={14} className="text-ink-400" /> С учётом расходов на дорогу выгоднее режим «одна корзина». Уменьшите доп. расходы или число магазинов.
+            <PiggyBank size={14} className="text-ink-400" /> С учётом расходов на дорогу выгоднее режим «одна корзина».
+            Уменьшите доп. расходы или число магазинов.
           </p>
         )}
+        <p className="mt-4 text-[11px] font-bold text-amber-800">
+          🧪 DEMO: распределение рассчитано по ориентирам демо-каталога от {fmtUpdatedAt(result.updatedAt)}.
+        </p>
       </Card>
-
-      <p className="flex items-center gap-2 text-xs font-bold text-amber-700">
-        🧪 DEMO: распределение рассчитано по ориентировочным ценам и имитации наличия товаров.
-      </p>
 
       {byStore.map(([storeId, lines]) => {
         const store = storeById(storeId);
@@ -341,14 +413,22 @@ function SplitResult({ result }: { result: ComparisonResult }) {
             </div>
             <div className="divide-y divide-ink-900/5">
               {lines.map((l) => (
-                <div key={`${storeId}-${l.productName}`} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="font-bold text-ink-800">{l.productName}</span>
-                    {l.isAnalog && <Badge tone="blue">аналог</Badge>}
+                <div key={`${storeId}-${l.productName}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-2.5 text-sm">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-ink-800">{l.productName}</span>
+                      {l.attributes.length > 0 && (
+                        <span className="text-[11px] font-semibold text-ink-300">({l.attributes.join(', ')})</span>
+                      )}
+                      {l.isAnalog && <Badge tone="blue">аналог</Badge>}
+                    </div>
+                    <p className="mt-0.5 text-[11px] font-semibold text-ink-400">
+                      {l.kind === 'pack' && l.packsNeeded !== null
+                        ? `${l.packsNeeded} уп. × ${l.packSize} ${l.packUnit}`
+                        : `нужно ${fmtGrams(l.neededAmount, l.neededUnit === 'шт' ? 'шт' : l.neededUnit === 'мл' ? 'мл' : 'г')}`}
+                    </p>
                   </div>
-                  <span className="shrink-0 text-sm font-extrabold text-ink-900 tabular-nums">
-                    {fmtMoney(l.price)} <span className="ml-1 text-xs font-semibold text-ink-300">{fmtGrams(l.qty, l.unit)}</span>
-                  </span>
+                  <span className="shrink-0 text-sm font-extrabold text-ink-900 tabular-nums">{fmtMoney(l.price)}</span>
                 </div>
               ))}
             </div>
