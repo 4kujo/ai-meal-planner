@@ -5,3 +5,8 @@ nodeLinker: hoisted
 # Не перепроверять зависимости перед запуском скриптов (esbuild не
 # используется при сборке — см. vite.config.js).
 verifyDepsBeforeRun: false
+# Сборка не использует esbuild, и ни один postinstall-скрипт зависимостей
+# проекту не нужен (бинарники приходят через optionalDependencies). Пропускаем
+# их: установка проходит чисто и в песочнице, и на CI-раннерах GitHub.
+ignoreScripts: true
+
