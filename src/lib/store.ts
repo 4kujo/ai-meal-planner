@@ -16,6 +16,7 @@ import type {
 import { DEFAULT_PREFERENCES, DEFAULT_PROFILE } from './types';
 import { buildShoppingItems } from './shopping';
 import { getRecipe, RECIPES } from './recipesData';
+import { findCatalogEntry } from './catalog';
 import { datePlusDays, normalizeName, uid } from './format';
 import { syncPlanToSupabase, deletePlanInSupabase } from './db';
 
@@ -51,6 +52,10 @@ interface AppState {
   toggleItemChecked: (itemId: string) => void;
   toggleItemHome: (itemId: string) => void;
   setItemQuantity: (itemId: string, quantity: number) => void;
+  /** Переместить товар в основную корзину (false) или в «Опционально» (true) */
+  setItemOptional: (itemId: string, optional: boolean) => void;
+  /** Заменить опциональный товар предложенным аналогом (в основную корзину) */
+  applyItemAnalog: (itemId: string, analogName: string) => void;
   addManualItem: (item: Omit<ShoppingItem, 'id' | 'checked' | 'haveAtHome' | 'manual' | 'recipeRefs'>) => void;
   removeItem: (itemId: string) => void;
   clearShopping: () => void;
@@ -189,6 +194,33 @@ export const useAppStore = create<AppState>()(
             items: s.shopping.items.map((i) =>
               i.id === itemId ? { ...i, quantity: Math.max(0.1, quantity) } : i,
             ),
+          },
+        })),
+      setItemOptional: (itemId, optional) =>
+        set((s) => ({
+          shopping: {
+            ...s.shopping,
+            items: s.shopping.items.map((i) =>
+              i.id === itemId ? { ...i, optional } : i,
+            ),
+          },
+        })),
+      applyItemAnalog: (itemId, analogName) =>
+        set((s) => ({
+          shopping: {
+            ...s.shopping,
+            items: s.shopping.items.map((i) => {
+              if (i.id !== itemId) return i;
+              const entry = findCatalogEntry(analogName, i.category);
+              return {
+                ...i,
+                name: normalizeName(entry.name),
+                category: entry.category,
+                optional: false,
+                optionalReason: '',
+                optionalAnalog: undefined,
+              };
+            }),
           },
         })),
       addManualItem: (item) =>
