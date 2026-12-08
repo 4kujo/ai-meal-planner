@@ -265,6 +265,12 @@ export interface ShoppingItem {
   manual: boolean;
   recipeRefs: string[];
   note?: string;
+  /** Опциональный товар (редкий/некритичный) — не попадает в основную корзину */
+  optional?: boolean;
+  /** Почему товар опциональный */
+  optionalReason?: string;
+  /** Предложенный доступный аналог */
+  optionalAnalog?: string;
 }
 
 // ---------- Магазины ----------
