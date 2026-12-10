@@ -5,12 +5,13 @@
   "type": "module",
   "description": "AI Meal Planner — умный планировщик питания и покупок",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "node scripts/package-extension.mjs && vite",
+    "start": "node server/start.mjs",
+    "build": "node scripts/package-extension.mjs && tsc --noEmit && vite build",
     "preview": "vite preview --port 4173 --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "deploy:pages": "node scripts/deploy-github.cjs ai-meal-planner"
+    "package:extension": "node scripts/package-extension.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.47.10",

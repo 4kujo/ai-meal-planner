@@ -2,5 +2,12 @@ node_modules
 dist
 .env
 .env.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.log
+public/magnit-cart-extension.zip
 *.local
 .DS_Store

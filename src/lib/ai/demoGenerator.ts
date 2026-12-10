@@ -16,6 +16,7 @@ import {
 } from '../recipesData';
 import { mulberry32, shuffleSeeded } from '../seed';
 import { recipeViolations } from '../exclusions';
+import { constraintWarnings, planPurchaseCost } from '../planMetrics';
 
 export type Strategy = 'balanced' | 'budget' | 'fast';
 
@@ -84,13 +85,11 @@ function scoreRecipe(
     const diff = Math.abs(n.kcal - target) / target;
     s += Math.max(0, 2.5 - diff * 3.5);
   }
-  // Целевые БЖУ
-  if (settings.macros.protein) {
-    const share = settings.macros.protein * SLOT_KCAL_SHARE[slot];
-    s += Math.min(2, (n.protein / Math.max(5, share)) * 1.2);
+  // Monetary magnitude matters, rather than only whether a budget was entered.
+  if (settings.budget) {
+    const allowance = settings.budget / Math.max(1, settings.days * settings.persons * settings.mealSlots.length);
+    s -= Math.max(0, r.pricePerServing / Math.max(1, allowance) - 1) * 4;
   }
-  // Бюджет
-  if (settings.budget) s += Math.max(0, 2 - r.pricePerServing / 130);
   // Стратегия варианта
   if (strategy === 'budget') s += Math.max(0, (150 - r.pricePerServing) / 35);
   if (strategy === 'fast') s += Math.max(0, (60 - r.timeMinutes) / 10);
@@ -167,7 +166,7 @@ const VARIANT_SPECS: VariantSpec[] = [
     strategy: 'budget',
     title: 'Вариант 2 · Экономный',
     badge: '💰 Экономия',
-    subtitle: 'Самые выгодные блюда в рамках бюджета',
+    subtitle: 'Снижаем расходы и проверяем бюджет по упаковкам',
   },
   {
     strategy: 'fast',
@@ -185,37 +184,78 @@ function buildDays(settings: WizardSettings, startOffset = 1): PlanDay[] {
   }));
 }
 
-function generateVariant(
+type DayChoice = { meals: PlanMeal[]; ids: Set<string>; totals: { kcal: number; protein: number; fat: number; carbs: number }; cost: number; preference: number; score: number };
+const indexedRecipes = new Map(RECIPES_ALL.map(recipe=>[recipe.id,recipe]));
+
+function dayNutritionPenalty(meals: PlanMeal[], settings: WizardSettings) {
+  const targets={kcal:settings.dailyKcal,...settings.macros};
+  let penalty=0;
+  for(const key of ['kcal','protein','fat','carbs'] as const){
+    const target=targets[key];
+    if(target===null || target===undefined)continue;
+    const actual=meals.reduce((sum,meal)=>sum+(indexedRecipes.get(meal.recipeId)?.nutrition[key]??0)*(meal.servings??settings.persons)/settings.persons,0);
+    penalty+=30*Math.pow((actual-target)/Math.max(key==='kcal'?100:5,target),2);
+  }
+  return penalty;
+}
+
+/** Beam search evaluates the combined day's nutrition, including fats and carbs. */
+function buildOptimizedDay(settings: WizardSettings, strategy: Strategy, seed: string, recent: Set<string>, excluded: Set<string>, locked: PlanMeal[] = []): PlanMeal[] {
+  const targets = { kcal: settings.dailyKcal, ...settings.macros };
+  const shareTotal = settings.mealSlots.reduce((sum, slot) => sum + SLOT_KCAL_SHARE[slot], 0);
+  let processedShare = 0;
+  let beam: DayChoice[] = [{ meals: [], ids: new Set(), totals: { kcal: 0, protein: 0, fat: 0, carbs: 0 }, cost: 0, preference: 0, score: 0 }];
+  for (const slot of settings.mealSlots) {
+    processedShare += SLOT_KCAL_SHARE[slot] / Math.max(0.1, shareTotal);
+    const pinned = locked.find(m => m.slot === slot && m.locked);
+    const { pool } = poolWithRelaxation(settings, slot);
+    if (!pool.length && !pinned) continue;
+    const rng = mulberry32(hashOf(seed + slot));
+    const ranked = pool.filter(r => !excluded.has(r.id)).map(r => ({ r, score: scoreRecipe(r, settings, slot, strategy, recent, rng) })).sort((a,b) => b.score-a.score);
+    // Keep cheaper choices and nutrient extremes available to the day search.
+    const shortlist = [...new Map([...ranked.slice(0, 20), ...ranked.sort((a,b)=>a.r.pricePerServing-b.r.pricePerServing).slice(0, 6)].map(x => [x.r.id, x])).values()];
+    const expansions: DayChoice[] = [];
+    for (const state of beam) {
+      const candidates = pinned ? [{ r: RECIPES_ALL.find(r => r.id === pinned.recipeId)!, score: 0 }].filter(x=>x.r) : shortlist;
+      for (const { r, score } of candidates) {
+        if (state.ids.has(r.id) && !pinned) continue;
+        const factors = pinned ? [(pinned.servings ?? settings.persons) / settings.persons] : Object.values(targets).some(t=>t!==null && t!==undefined) ? [0.75,1,1.25,1.5,2] : [1];
+        for (const factor of factors) {
+          const totals = { ...state.totals };
+          for (const key of ['kcal','protein','fat','carbs'] as const) totals[key] += r.nutrition[key]*factor;
+          const preference = state.preference + score;
+          const cost = state.cost + r.pricePerServing * settings.persons * factor;
+          let objective = -preference*0.035;
+          for (const key of ['kcal','protein','fat','carbs'] as const) {
+            const target = targets[key];
+            if (target !== null && target !== undefined) objective += Math.pow((totals[key] - target*processedShare)/Math.max(key==='kcal'?100:5,target), 2)*30;
+          }
+          if (settings.budget) objective += Math.pow(Math.max(0,cost/(settings.budget/settings.days)-processedShare),2)*30;
+          const meal: PlanMeal = pinned ?? { slot, recipeId: r.id, ...(factor!==1?{servings:settings.persons*factor}:{}) };
+          expansions.push({ meals: [...state.meals, meal], ids: new Set([...state.ids,r.id]), totals, cost, preference, score: objective });
+        }
+      }
+    }
+    if (expansions.length) beam = expansions.sort((a,b)=>a.score-b.score).slice(0,80);
+  }
+  return beam[0]?.meals ?? [];
+}
+
+async function generateVariant(
   settings: WizardSettings,
   strategy: Strategy,
   seed: string,
   excludeRecipeIds: string[],
   usedAcrossDays: Set<string>,
-): PlanVariant {
+): Promise<PlanVariant> {
   const days = buildDays(settings);
   const excluded = new Set(excludeRecipeIds);
   let usedRecently: string[] = [];
 
   for (const day of days) {
-    const dayIds = new Set<string>();
-    for (const slot of settings.mealSlots) {
-      const { pool } = poolWithRelaxation(settings, slot);
-      const recent = new Set(usedRecently);
-      const candidates = pool.filter((r) => !excluded.has(r.id) && !dayIds.has(r.id));
-      if (candidates.length === 0) continue;
-      const rng = mulberry32(hashOf(`${seed}:${day.dayIndex}:${slot}`));
-      const scored = shuffleSeeded(`${seed}:${day.dayIndex}:${slot}`, candidates)
-        .map((r) => ({ r, s: scoreRecipe(r, settings, slot, strategy, recent, rng) }))
-        .sort((a, b) => b.s - a.s);
-      const chosen = scored[0].r;
-      day.meals.push({ slot, recipeId: chosen.id });
-      dayIds.add(chosen.id);
-      usedAcrossDays.add(chosen.id);
-      usedRecently.push(chosen.id);
-    }
-    if (usedRecently.length > settings.mealSlots.length * 2) {
-      usedRecently = usedRecently.slice(-settings.mealSlots.length * 2);
-    }
+    await wait(0);
+    day.meals = buildOptimizedDay(settings, strategy, seed + day.dayIndex, new Set(usedRecently), excluded);
+    usedRecently = [...usedRecently, ...day.meals.map(m => m.recipeId)].slice(-settings.mealSlots.length*2);
   }
 
   const spec = VARIANT_SPECS.find((v) => v.strategy === strategy)!;
@@ -251,17 +291,43 @@ export async function generateVariants(
   const variants: PlanVariant[] = [];
 
   onProgress?.('Подбираем рецепты под ваши предпочтения…', 15);
-  await wait(400);
+  await wait(20);
 
   for (const spec of VARIANT_SPECS) {
-    const v = generateVariant(settings, spec.strategy, `${seedBase}:${spec.strategy}`, opts.excludeRecipeIds ?? [], used);
+    const v = await generateVariant(settings, spec.strategy, `${seedBase}:${spec.strategy}`, opts.excludeRecipeIds ?? [], used);
+    // Improve actual aggregate pack cost, instead of summing per-recipe packs.
+    if (settings.budget) {
+      let total = planPurchaseCost(v, settings);
+      const budgetPenalty=(cost:number)=>Math.pow(Math.max(0,cost/settings.budget!-1),2)*(spec.strategy==='budget'?45:30);
+      for (let pass=0; pass<10 && total>settings.budget; pass++) {
+        let best: { day: number; meal: number; candidate: PlanMeal; cost: number; improvement:number } | null = null;
+        for (let d=0; d<v.days.length; d++) for (let m=0; m<v.days[d].meals.length; m++) {
+          const original=v.days[d].meals[m];
+          if(original.locked) continue;
+          const previousNutrition=dayNutritionPenalty(v.days[d].meals,settings);
+          const candidates=poolWithRelaxation(settings, original.slot).pool.filter(r=>!v.days[d].meals.some(x=>x.recipeId===r.id)).sort((a,b)=>a.pricePerServing-b.pricePerServing).slice(0,5);
+          for(const r of candidates) {
+            const candidate={ ...original, recipeId:r.id, swap:undefined };
+            v.days[d].meals[m]=candidate;
+            const cost=planPurchaseCost(v,settings);
+            const improvement=budgetPenalty(total)-budgetPenalty(cost)+(previousNutrition-dayNutritionPenalty(v.days[d].meals,settings))/settings.days;
+            if(cost<total && improvement>0 && (!best || improvement>best.improvement)) best={day:d,meal:m,candidate,cost,improvement};
+          }
+          v.days[d].meals[m]=original;
+          if(m===v.days[d].meals.length-1) await wait(0);
+        }
+        if(!best) break;
+        v.days[best.day].meals[best.meal]=best.candidate; total=best.cost;
+      }
+    }
+    v.warnings = constraintWarnings(v, settings);
     variants.push(v);
     onProgress?.(`Формируем «${spec.title.replace('Вариант 1 · ', '').replace('Вариант 2 · ', '').replace('Вариант 3 · ', '')}»…`, 40 + variants.length * 15);
-    await wait(350);
+    await wait(20);
   }
 
   onProgress?.('Рассчитываем КБЖУ и стоимость блюд…', 85);
-  await wait(300);
+  await wait(20);
   onProgress?.('Готово!', 100);
   return variants;
 }
@@ -295,21 +361,8 @@ export function regenerateDay(
 ): PlanDay | null {
   const day = variant.days[dayIndex];
   if (!day) return null;
-  const dayIds = new Set<string>();
-  const newDay: PlanDay = { ...day, meals: [] };
-  const used = new Set(variant.days.flatMap((d) => d.meals.map((m) => m.recipeId)));
-  for (const slot of settings.mealSlots) {
-    const { pool } = poolWithRelaxation(settings, slot);
-    const candidates = pool.filter((r) => !dayIds.has(r.id));
-    if (candidates.length === 0) continue;
-    const rng = mulberry32(hashOf(`reday:${variant.id}:${dayIndex}:${slot}:${Date.now()}`));
-    const scored = shuffleSeeded(`reday:${dayIndex}:${slot}`, candidates)
-      .map((r) => ({ r, s: scoreRecipe(r, settings, slot, variant.strategy, used, rng) }))
-      .sort((a, b) => b.s - a.s);
-    const chosen = scored[0].r;
-    newDay.meals.push({ slot, recipeId: chosen.id });
-    dayIds.add(chosen.id);
-  }
+  const used = new Set(variant.days.flatMap(d => d.meals.map(m => m.recipeId)));
+  const newDay: PlanDay = { ...day, meals: buildOptimizedDay(settings,variant.strategy,'reday:'+variant.id+':'+Date.now(),used,new Set(),day.meals.filter(m=>m.locked)) };
   return newDay;
 }
 

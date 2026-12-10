@@ -29,6 +29,7 @@ import type {
 import { STORES } from './types';
 import { seededRange } from './seed';
 import { normalizeName } from './format';
+import { unitToGrams } from './nutrition';
 import {
   ANALOGS,
   CATALOG,
@@ -108,7 +109,7 @@ export function calculatePurchase(
     // Весовой товар: стоимость = вес × цена/кг
     let grams = needed.value;
     if (needed.unit === 'мл') grams = needed.value; // плотность ~1
-    if (needed.unit === 'шт') grams = needed.value * 80; // грубая оценка для штук
+    if (needed.unit === 'шт') grams = unitToGrams(needed.value, 'шт', entry.category, entry.name);
     const cost = Math.round((grams / 1000) * unitPrice * 100) / 100;
     return {
       kind: 'weight',
@@ -128,7 +129,9 @@ export function calculatePurchase(
     neededInPackUnits = needed.value;
   } else if (needed.unit === 'шт') {
     // штуки → вес/объём упаковки (грубая оценка для продуктов, где так бывает)
-    neededInPackUnits = needed.value * 80;
+    neededInPackUnits = unitToGrams(needed.value, 'шт', entry.category, entry.name);
+  } else if (pack.packUnit === 'шт') {
+    neededInPackUnits = needed.value / unitToGrams(1, 'шт', entry.category, entry.name);
   } else {
     // г ↔ мл (плотность ~1 для молочки/жидкостей)
     neededInPackUnits = needed.value;
@@ -399,6 +402,7 @@ export function optimizeSplit(items: BasketInputItem[], opts: SplitOptions): Spl
 // ---------------------------------------------------------------------------
 
 export interface ItemEstimate {
+  known?: boolean;
   cost: number;
   kind: 'weight' | 'pack';
   packsNeeded: number | null;
@@ -418,10 +422,11 @@ export function estimateItemTotal(
   quantity: number,
   unit: string,
 ): ItemEstimate {
+  if(unit==='уп.') return {known:false,cost:0,kind:'pack',packsNeeded:quantity,packSize:null,packUnit:null,pricePerPack:null,pricePerKg:null,catalogName:name,attributes:[],isEstimate:true};
   const entry = findCatalogEntry(name, category);
   const needed = toBaseMeasure(quantity, unit, category, name);
   const pack = packFor('pyaterochka', entry);
-  const unitPrice = demoStoreUnitPrice('pyaterochka', entry);
+  const unitPrice = entry.demoPrice;
   const math = calculatePurchase(entry, pack, needed, unitPrice);
   return {
     cost: math.totalCost,
@@ -446,6 +451,20 @@ export function estimateRecipeCost(
     total += estimateItemTotal(ing.name, ing.category, ing.quantity, ing.unit).cost;
   }
   return Math.round(total);
+}
+
+/** Value consumed in cooking, distinct from the checkout cost of whole packs. */
+export function estimateConsumedCost(
+  ingredients: { name: string; category: ShoppingItem['category']; quantity: number; unit: string }[],
+): number {
+  return Math.round(ingredients.reduce((sum, ing) => {
+    if(ing.unit==='уп.') return sum;
+    const entry = findCatalogEntry(ing.name, ing.category);
+    const needed = toBaseMeasure(ing.quantity, ing.unit, ing.category, ing.name);
+    const pack = packFor('pyaterochka', entry);
+    const math = calculatePurchase(entry, pack, needed, entry.demoPrice);
+    return sum + (pack ? math.neededInPackUnits / pack.packSize * (math.pricePerPack ?? 0) : math.totalCost);
+  }, 0) * 100) / 100;
 }
 
 // ---------------------------------------------------------------------------

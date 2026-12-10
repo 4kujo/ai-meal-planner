@@ -43,7 +43,7 @@ function OnboardingHint() {
           <span>✨ Составьте меню за 5 шагов в разделе «Создать меню»</span>
           <span>🔄 Любое блюдо и ингредиент можно заменить</span>
           <span>🛒 Ингредиенты сами соберутся в список покупок</span>
-          <span>💰 В «Сравнении магазинов» видно, где выгоднее</span>
+          <span>🏪 В корзине Магнита выбирайте подходящие марки по отзывам</span>
         </div>
       </div>
     </div>
@@ -58,14 +58,14 @@ const STEPS = [
   { emoji: '✨', title: 'Получите варианты меню', text: 'Три варианта с фото, КБЖУ и ценой — заменяйте блюда и ингредиенты' },
   { emoji: '📖', title: 'Готовьте по рецептам', text: 'Пошаговые инструкции и автоматический пересчёт порций' },
   { emoji: '🛒', title: 'Соберите список покупок', text: 'Ингредиенты всех блюд объединяются в один список' },
-  { emoji: '🏪', title: 'Сравните цены', text: 'Пятёрочка, Магнит, Лента, Чижик — одна корзина или максимальная экономия' },
+  { emoji: '🏪', title: 'Выберите марки', text: 'До трёх разных марок в Магните: отзывы, упаковки и реальные цены вашего магазина' },
   { emoji: '💚', title: 'Повторите неделю', text: 'Сохраняйте планы и повторяйте любимые недели в один клик' },
 ];
 
 const FEATURES = [
   { icon: <Sparkles size={22} />, title: 'ИИ-генерация меню', text: 'Варианты меню учитывают кухни, исключения, БЖУ и бюджет. Заменяйте любое блюдо или ингредиент.' },
   { icon: <ShoppingBasket size={22} />, title: 'Умный список покупок', text: 'Курица из трёх рецептов объединится в одну позицию с точным суммарным весом.' },
-  { icon: <Store size={22} />, title: 'Сравнение магазинов', text: 'Цены корзины в четырёх сетях: одна корзина или умное распределение по магазинам.' },
+  { icon: <Store size={22} />, title: 'Товары Магнита', text: 'Конкретные товары разных марок по отзывам — с реальными ценами и количеством упаковок.' },
   { icon: <Wallet size={22} />, title: 'Контроль бюджета', text: 'Стоимость порции каждого блюда и прогноз затрат на всю неделю питания.' },
   { icon: <Leaf size={22} />, title: 'Честные ограничения', text: 'Исключённые продукты не попадут в рецепты — это жёсткое правило генератора.' },
   { icon: <ChefHat size={22} />, title: 'Рецепты с КБЖУ', text: 'Калорийность, белки, жиры и углеводы каждой порции + пересчёт на любое число гостей.' },
@@ -85,11 +85,11 @@ export function HomePage() {
               <Sparkles size={13} /> Умное питание без рутины
             </Badge>
             <h1 className="h-display text-balance">
-              Меню на неделю, рецепты и <span className="text-brand-600">самые выгодные корзины</span> — за 2 минуты
+              Меню на неделю, рецепты и <span className="text-brand-600">покупки в Магните</span> — за 2 минуты
             </h1>
             <p className="mt-5 max-w-xl text-lg font-medium text-ink-500">
               Укажите вкусы, исключения и цели — AI Meal Planner составит меню на 3–14 дней, посчитает КБЖУ, соберёт
-              список покупок и сравнит цены в Пятёрочке, Магните, Ленте и Чижике.
+              список покупок и поможет выбрать товары в Магните по отзывам и ценам.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/wizard" className="btn-primary btn-lg">
@@ -101,7 +101,7 @@ export function HomePage() {
             </div>
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold text-ink-500">
               <span>✓ {RECIPES.length} рецептов в базе</span>
-              <span>✓ 4 магазина</span>
+              <span>✓ Магнит в вашем городе</span>
               <span>✓ Без регистрации</span>
             </div>
           </div>
@@ -128,8 +128,8 @@ export function HomePage() {
             <div className="card absolute -bottom-5 -left-6 flex animate-pop-in items-center gap-3 px-5 py-4" style={{ animationDelay: '500ms' }}>
               <span className="text-3xl">💰</span>
               <div>
-                <p className="text-sm font-extrabold text-ink-900">Экономия до 18%</p>
-                <p className="text-xs font-semibold text-ink-400">при распределении по магазинам</p>
+                <p className="text-sm font-extrabold text-ink-900">До трёх разных марок</p>
+                <p className="text-xs font-semibold text-ink-400">по отзывам в вашем Магните</p>
               </div>
             </div>
           </div>
@@ -174,7 +174,7 @@ export function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <div>
-              <h2 className="h-section text-balance">Полный день питания с точным КБЖУ</h2>
+              <h2 className="h-section text-balance">План питания с проверкой целей КБЖУ</h2>
               <p className="mt-4 text-sm font-medium text-ink-500">
                 Планируйте завтраки, обеды, ужины и перекусы. Укажите желаемую калорийность и БЖУ — генератор подберёт
                 блюда так, чтобы день складывался в вашу норму.
@@ -243,7 +243,7 @@ export function HomePage() {
           <div className="pointer-events-none absolute -right-16 -bottom-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
           <h2 className="font-display text-3xl font-semibold text-white sm:text-4xl">Готовы питаться проще и выгоднее?</h2>
           <p className="mx-auto mt-4 max-w-xl text-sm font-medium text-brand-100">
-            Меню, рецепты, список покупок и сравнение цен — один короткий путь без регистрации.
+            Меню, рецепты, список покупок и товары Магнита — один короткий путь без регистрации.
           </p>
           <Link to="/wizard" className="btn-lg mt-8 inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-extrabold text-brand-700 shadow-lift transition hover:-translate-y-0.5">
             Начать бесплатно <ArrowRight size={18} />

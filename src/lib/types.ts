@@ -109,6 +109,8 @@ export interface DietFlags {
 }
 
 export interface RecipeIngredient {
+  role?: 'required' | 'optional';
+  roleReason?: string;
   /** Каноническое название продукта (ед. ч., им. падеж) */
   name: string;
   /** Количество в указанных единицах на базовое число порций */
@@ -217,6 +219,8 @@ export const DIET_MODES: DietModeInfo[] = [
 
 // ---------- План питания ----------
 export interface PlanMeal {
+  servings?: number;
+  locked?: boolean;
   slot: MealSlot;
   recipeId: string;
   /** Замена ингредиента, применённая пользователем */
@@ -230,6 +234,7 @@ export interface PlanDay {
 }
 
 export interface PlanVariant {
+  warnings?: string[];
   id: string;
   title: string;
   subtitle: string;
@@ -253,6 +258,11 @@ export interface MealPlan {
 
 // ---------- Список покупок ----------
 export interface ShoppingItem {
+  sourceKey?: string;
+  generatedQuantity?: number;
+  quantityOverride?: boolean;
+  optionalOverride?: boolean;
+  selectedProduct?: MagnitProduct;
   id: string;
   name: string;
   category: IngredientCategoryId;
@@ -271,6 +281,26 @@ export interface ShoppingItem {
   optionalReason?: string;
   /** Предложенный доступный аналог */
   optionalAnalog?: string;
+}
+
+export interface MagnitProduct {
+  sku: string;
+  name: string;
+  brand: string;
+  url: string;
+  price: number | null;
+  packSize: number;
+  packUnit: 'г' | 'мл' | 'шт';
+  kind: 'pack' | 'weight';
+  rating: number | null;
+  ratingCount?: number;
+  reviewCount: number;
+  inStock: boolean | null;
+  updatedAt: string;
+  /** null means the public catalogue did not confirm a store/city. */
+  city: string | null;
+  storeCode?: string;
+  storeAddress?: string;
 }
 
 // ---------- Магазины ----------
@@ -375,6 +405,8 @@ export interface ComparisonResult {
 
 // ---------- Профиль и предпочтения ----------
 export interface UserProfile {
+  magnitStoreCode?: string;
+  magnitStoreAddress?: string;
   name: string;
   email: string;
   city: string;
@@ -392,7 +424,7 @@ export interface AppPreferences {
 export const DEFAULT_PROFILE: UserProfile = {
   name: '',
   email: '',
-  city: '',
+  city: 'Ульяновск',
   goal: 'Поддерживать форму и питаться вкусно',
   avatarEmoji: '🥑',
 };

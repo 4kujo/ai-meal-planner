@@ -7,12 +7,13 @@ export function cls(...parts: Array<string | false | null | undefined>): string 
 const rub = new Intl.NumberFormat('ru-RU', {
   style: 'currency',
   currency: 'RUB',
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
 
 export function fmtMoney(n: number | null | undefined): string {
   if (n === null || n === undefined || Number.isNaN(n)) return '—';
-  return rub.format(Math.round(n));
+  return rub.format(Math.round(n * 100) / 100);
 }
 
 export function fmtKcal(n: number): string {

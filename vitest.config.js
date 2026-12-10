@@ -20,7 +20,7 @@ export default defineConfig({
   ],
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'server/**/*.test.mjs', 'extensions/**/*.test.mjs'],
     pool: 'threads',
     deps: {
       optimizer: {

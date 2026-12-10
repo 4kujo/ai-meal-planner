@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "AI Meal Planner → Магнит",
+  "description": "Перенос выбранных товаров в корзину доставки Магнита с проверкой количества.",
+  "version": "1.0.0",
+  "minimum_chrome_version": "102",
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["https://magnit.ru/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [{
+    "matches": ["https://magnit.ru/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }]
+}

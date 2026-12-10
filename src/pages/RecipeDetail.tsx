@@ -1,22 +1,39 @@
 // ============ Карточка рецепта с пересчётом порций ============
 
-import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChefHat, Clock, Heart, Info, Users, Wallet } from 'lucide-react';
+import { effectiveRecipe } from '../lib/planMetrics';
+import { estimateRecipeNutrition } from '../lib/nutrition';
 import { getRecipe } from '../lib/recipesData';
 import { cuisineEmoji, cuisineLabel } from '../lib/recipesData';
 import { INGREDIENT_CATEGORIES, MEAL_SLOTS } from '../lib/types';
 import { Badge, Button, Card, EmptyState, NutritionBadges, SmartImage, Stepper } from '../components/ui';
 import { useAppStore } from '../lib/store';
 import { cls, fmtGrams, fmtMoney, fmtTime, plural } from '../lib/format';
-import { estimateItemTotal, estimateRecipeCost } from '../lib/prices';
+import { estimateItemTotal, estimateRecipeCost, estimateConsumedCost } from '../lib/prices';
 import { difficultyLabel } from '../components/RecipeCard';
+import { classifyOptional } from '../lib/classifyOptional';
 
 export function RecipeDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const recipe = getRecipe(id ?? '');
-  const [servings, setServings] = useState(recipe?.servings ?? 2);
+  const [params] = useSearchParams();
+  const planId = params.get('plan');
+  const variantId = params.get('variant');
+  const dayIndex = Number(params.get('day'));
+  const slot = params.get('slot');
+  const plan = useAppStore(s => s.plans.find(p => p.id === planId));
+  const meal = plan?.variants.find(v=>v.id===variantId)?.days.find(d=>d.dayIndex===dayIndex)?.meals.find(m=>m.slot===slot && m.recipeId===id);
+  const rawRecipe = getRecipe(id ?? '');
+  const recipe = useMemo(() => rawRecipe ? { ...effectiveRecipe(rawRecipe,meal), nutrition: estimateRecipeNutrition(effectiveRecipe(rawRecipe,meal)).perServing, nutritionApproximate: true } : undefined,[rawRecipe,meal]);
+  const [servings, setServings] = useState(meal?.servings ?? plan?.settings.persons ?? recipe?.servings ?? 2);
+  useEffect(() => { setServings(meal?.servings ?? plan?.settings.persons ?? recipe?.servings ?? 2); }, [id, meal?.servings, plan?.settings.persons]);
+  const updateMeal = useAppStore(s=>s.updateMeal);
+  const changeServings = (value: number) => {
+    setServings(value);
+    if(plan && meal && variantId) updateMeal(plan.id,variantId,dayIndex,meal.slot,{servings:value});
+  };
   const isFav = useAppStore((s) => s.preferences.favorites.includes(id ?? ''));
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
 
@@ -29,8 +46,9 @@ export function RecipeDetailPage() {
         ...ing,
         quantity: Math.round(ing.quantity * factor * 10) / 10,
       })),
-      cost: Math.round(estimateRecipeCost(recipe.ingredients) * factor),
-      costPerServing: Math.round(estimateRecipeCost(recipe.ingredients) / recipe.servings),
+      cost: estimateRecipeCost(recipe.ingredients.map(i=>({...i,quantity:i.quantity*factor}))),
+      consumedCost: estimateConsumedCost(recipe.ingredients.map(i=>({...i,quantity:i.quantity*factor}))),
+      costPerServing: Math.round(estimateConsumedCost(recipe.ingredients) / recipe.servings),
     };
   }, [recipe, servings]);
 
@@ -129,7 +147,7 @@ export function RecipeDetailPage() {
             <h2 className="font-display text-2xl font-semibold text-ink-900">Ингредиенты</h2>
             <div className="flex items-center gap-3">
               <span className="text-sm font-bold text-ink-500">Порции:</span>
-              <Stepper value={servings} onChange={setServings} min={1} max={20} />
+              <Stepper value={servings} onChange={changeServings} min={0.25} max={40} step={0.25} />
             </div>
           </div>
           <p className="mt-2 text-xs font-semibold text-ink-400">
@@ -137,12 +155,14 @@ export function RecipeDetailPage() {
           </p>
           <p className="mt-2 flex items-start gap-1.5 rounded-2xl bg-brand-50 px-3.5 py-2.5 text-[11px] font-bold text-brand-800">
             <Info size={13} className="mt-0.5 shrink-0" />
+            {meal ? "Порции сохраняются в этом приёме пищи. Покупки утверждённого плана обновляются автоматически. " : "Здесь показан предварительный расчёт рецепта. Для изменения меню откройте рецепт из своего плана. "}
             Когда вы утверждаете меню, ингредиенты всех блюд автоматически попадают в единый список покупок — одинаковые
             продукты суммируются.
           </p>
           <ul className="mt-5 divide-y divide-ink-900/5">
             {scaled.ingredients.map((ing, i) => {
               const est = estimateItemTotal(ing.name, ing.category, ing.quantity, ing.unit);
+              const role = classifyOptional(ing.name,ing.category,{recipe,ingredient:recipe.ingredients[i]});
               return (
                 <li key={i} className="flex items-center justify-between gap-3 py-2.5">
                   <span className="flex items-center gap-2.5 text-sm font-bold text-ink-800">
@@ -150,6 +170,7 @@ export function RecipeDetailPage() {
                       {INGREDIENT_CATEGORIES.find((c) => c.id === ing.category)?.emoji ?? '📦'}
                     </span>
                     {ing.name}
+                    <span title={role.reason || 'Необходим для приготовления'} className={`rounded-lg px-2 py-1 text-[10px] ${role.optional?'bg-amber-50 text-amber-800':'bg-brand-50 text-brand-700'}`}>{role.optional?'Опционально':'Основной'}</span>
                   </span>
                   <span className="flex items-center gap-3">
                     <span className="text-xs font-semibold text-ink-300">
@@ -168,9 +189,11 @@ export function RecipeDetailPage() {
             })}
           </ul>
           <p className="mt-4 flex items-center justify-between rounded-2xl bg-brand-50 px-4 py-3 text-sm font-extrabold text-brand-800">
-            <span>≈ Стоимость всех ингредиентов</span>
+            <span>≈ Купить упаковки</span>
             <span>{fmtMoney(scaled.cost)}</span>
           </p>
+          <p className="mt-2 flex justify-between text-sm font-bold text-ink-600"><span>≈ Используется продуктов</span><span>{fmtMoney(scaled.consumedCost)}</span></p>
+          <p className="mt-2 text-xs text-ink-400">Ориентировочная оценка. Подтверждённые цены выбранных товаров — в корзине Магнита.</p>
         </Card>
 
         {/* Приготовление */}

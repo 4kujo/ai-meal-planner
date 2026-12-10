@@ -36,7 +36,8 @@ export const CATALOG: CatalogProduct[] = [
   { id: 'pork', name: 'свинина', category: 'meat', kind: 'weight', attributes: ['шея', 'охлаждённая'], demoPrice: 429 },
   { id: 'lamb', name: 'баранина', category: 'meat', kind: 'weight', attributes: ['лопатка'], demoPrice: 799 },
   { id: 'beef-mince', name: 'фарш говяжий', category: 'meat', kind: 'pack', packSize: 400, packUnit: 'г', attributes: ['охлаждённый'], demoPrice: 199 },
-  { id: 'pork-mince', name: 'фарш свиной', category: 'meat', kind: 'pack', packSize: 400, packUnit: 'г', attributes: ['охлаждённый'], demoPrice: 149, aliases: ['фарш свино-говяжий', 'фарш мясной'] },
+  { id: 'pork-mince', name: 'фарш свиной', category: 'meat', kind: 'pack', packSize: 400, packUnit: 'г', attributes: ['охлаждённый'], demoPrice: 149 },
+  { id: 'mixed-mince', name: 'фарш свино-говяжий', category: 'meat', kind: 'pack', packSize: 400, packUnit: 'г', attributes: ['свинина и говядина'], demoPrice: 199, aliases: ['фарш смешанный', 'фарш домашний'] },
   { id: 'bacon', name: 'бекон', category: 'meat', kind: 'pack', packSize: 200, packUnit: 'г', attributes: ['варёно-копчёный'], demoPrice: 149 },
   { id: 'ham', name: 'ветчина', category: 'meat', kind: 'pack', packSize: 300, packUnit: 'г', attributes: ['варёная'], demoPrice: 189 },
   { id: 'sausage', name: 'колбаса', category: 'meat', kind: 'pack', packSize: 400, packUnit: 'г', attributes: ['варёная'], demoPrice: 199, aliases: ['колбаса варёная', 'колбаса копчёная'] },
@@ -259,12 +260,17 @@ export const STORE_PACK_OVERRIDES: Partial<Record<StoreId, Record<string, { pack
 /** Дата «обновления» демо-каталога (честно показывается в интерфейсе) */
 export const DEMO_CATALOG_UPDATED_AT = '2026-12-08T18:00:00+04:00';
 
+const catalogExact = new Map<string,CatalogProduct>();
+for(const product of CATALOG) for(const name of [product.name,...(product.aliases??[])]) {
+  if(!catalogExact.has(normalizeName(name))) catalogExact.set(normalizeName(name),product);
+}
+const catalogMatches = new Map<string,CatalogProduct>();
 export function findCatalogEntry(name: string, category: IngredientCategoryId): CatalogProduct {
   const n = normalizeName(name);
-  for (const p of CATALOG) {
-    if (normalizeName(p.name) === n) return p;
-    if ((p.aliases ?? []).some((a) => normalizeName(a) === n)) return p;
-  }
+  const exact=catalogExact.get(n);
+  if(exact)return exact;
+  const cached=catalogMatches.get(category+'|'+n);
+  if(cached)return cached;
   let best: CatalogProduct | null = null;
   for (const p of CATALOG) {
     const pn = normalizeName(p.name);
@@ -278,14 +284,17 @@ export function findCatalogEntry(name: string, category: IngredientCategoryId): 
       }
     }
   }
-  if (best) return best;
-  return {
+  if (best) { catalogMatches.set(category+'|'+n,best); return best; }
+  const fallback: CatalogProduct = {
     id: `generic-${category}`,
     name,
     category,
     kind: 'weight',
     demoPrice: CATEGORY_FALLBACK_PRICE[category] ?? 399,
   };
+  if(catalogMatches.size>500)catalogMatches.clear();
+  catalogMatches.set(category+'|'+n,fallback);
+  return fallback;
 }
 
 /**
@@ -295,11 +304,7 @@ export function findCatalogEntry(name: string, category: IngredientCategoryId): 
  */
 export function findCatalogEntryExact(name: string, category: IngredientCategoryId): CatalogProduct | null {
   const n = normalizeName(name);
-  for (const p of CATALOG) {
-    if (normalizeName(p.name) === n) return p;
-    if ((p.aliases ?? []).some((a) => normalizeName(a) === n)) return p;
-  }
-  return null;
+  return catalogExact.get(n) ?? null;
 }
 
 /** Размер упаковки товара в конкретном магазине (с учётом вариаций ассортимента) */

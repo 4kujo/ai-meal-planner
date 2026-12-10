@@ -14,7 +14,7 @@ export const NAV_ITEMS = [
   { to: '/plans', label: 'Моё меню' },
   { to: '/recipes', label: 'Рецепты' },
   { to: '/shopping', label: 'Список покупок' },
-  { to: '/stores', label: 'Цены Магнита' },
+  { to: '/stores', label: 'Корзина Магнита' },
   { to: '/profile', label: 'Профиль' },
 ];
 
@@ -157,8 +157,7 @@ export function Footer() {
           <div className="max-w-sm">
             <Logo />
             <p className="mt-4 text-sm font-medium text-ink-500">
-              Умный планировщик питания: меню на несколько дней, рецепты с КБЖУ, список покупок и сравнение цен в
-              магазинах.
+              Умный планировщик питания: меню на несколько дней, рецепты с КБЖУ, список покупок и подбор товаров в Магните.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3">
@@ -179,7 +178,7 @@ export function Footer() {
               <ul className="space-y-2 font-semibold text-ink-600">
                 <li>Рецепты: TheMealDB (CC BY 3.0)</li>
                 <li>Фото: Wikimedia Commons</li>
-                <li>Цены: magnit.ru (частично — оценка)</li>
+                <li>Товары и цены: каталог magnit.ru</li>
               </ul>
             </div>
             <div>
@@ -195,7 +194,7 @@ export function Footer() {
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-ink-900/5 pt-6 text-xs font-semibold text-ink-400 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} AI Meal Planner · демо-версия</p>
           <p className="flex items-center gap-1.5">
-            <Leaf size={13} className="text-brand-500" /> Цены и КБЖУ носят оценочный характер
+            <Leaf size={13} className="text-brand-500" /> КБЖУ и цены рецептов — оценка; цены товаров — из каталога Магнита
           </p>
         </div>
       </div>
@@ -207,15 +206,17 @@ export function DemoNotice() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-xs font-bold text-amber-800">
       <span>🧪 Честность данных:</span>
-      <Badge tone="green">цены Магнита — с magnit.ru</Badge>
-      <Badge tone="amber">позиции без данных — оценка (DEMO)</Badge>
+      <Badge tone="green">товары Магнита — по выбранному городу</Badge>
+      <Badge tone="amber">в рецептах — ориентировочная оценка</Badge>
       <Badge tone="amber">КБЖУ — расчёт по таблицам</Badge>
-      <span className="hidden sm:inline">· реальные API магазинов — в README</span>
+      <span className="hidden sm:inline">· фактические цены — после выбора товаров</span>
     </div>
   );
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+  useEffect(() => { window.scrollTo({top:0,left:0,behavior:'auto'}); },[location.pathname,location.search]);
   return (
     <div className="flex min-h-screen flex-col">
       <Header />

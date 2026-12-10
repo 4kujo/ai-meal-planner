@@ -9,6 +9,8 @@ import {
   ChevronDown,
   Clock,
   Heart,
+  Lock,
+  Unlock,
   RefreshCw,
   Repeat,
   ShoppingBasket,
@@ -18,6 +20,7 @@ import {
 import type { MealPlan, MealSlot, PlanDay, PlanVariant, WizardSettings } from '../lib/types';
 import { DIET_MODES, MEAL_SLOTS } from '../lib/types';
 import { candidatePool, cuisineEmoji, cuisineLabel, getRecipe, RECIPES, type IndexedRecipe } from '../lib/recipesData';
+import { constraintWarnings, mealMetrics, planMetrics } from '../lib/planMetrics';
 import { regenerateDay } from '../lib/ai/demoGenerator';
 import { getSwapOptions } from '../lib/ingredientSwaps';
 import { useAppStore } from '../lib/store';
@@ -93,7 +96,7 @@ export function PlanDetailPage() {
       ...v,
       days: v.days.map((d) =>
         d.dayIndex === day
-          ? { ...d, meals: d.meals.map((m) => (m.slot === slot ? { ...m, recipeId, swap: undefined } : m)) }
+          ? { ...d, meals: d.meals.map((m) => (m.slot === slot ? { ...m, recipeId, servings: undefined, swap: undefined } : m)) }
           : d,
       ),
     }));
@@ -143,19 +146,10 @@ export function PlanDetailPage() {
   };
 
   const totals = useMemo(() => {
-    let kcal = 0;
-    let cost = 0;
-    for (const d of variant.days) {
-      for (const m of d.meals) {
-        const r = byId.get(m.recipeId);
-        if (r) {
-          kcal += r.nutrition.kcal;
-          cost += r.pricePerServing;
-        }
-      }
-    }
-    return { kcal, cost: cost * plan.settings.persons };
-  }, [variant, plan.settings.persons]);
+    const metrics = planMetrics(variant, plan.settings);
+    return { ...metrics, kcal: metrics.days.reduce((s,d)=>s+d.nutrition.kcal,0), cost: metrics.purchaseCost };
+  }, [variant, plan.settings]);
+  const warnings = constraintWarnings(variant, plan.settings);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -203,6 +197,8 @@ export function PlanDetailPage() {
       </div>
 
       <PlanHintBar />
+      {plan.status === 'confirmed' && <p className="mb-4 rounded-2xl bg-brand-50 p-3 text-sm text-brand-800">Изменения утверждённого меню автоматически обновляют покупки. Ручные товары и отметки сохраняются.</p>}
+      {warnings.length > 0 && <details open className="mb-4 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900"><summary className="cursor-pointer font-bold">Есть отклонения от ваших целей: {warnings.length}</summary><ul className="mt-2 list-disc pl-5">{warnings.map(w=><li key={w}>{w}</li>)}</ul></details>}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         {/* Дни */}
@@ -210,6 +206,9 @@ export function PlanDetailPage() {
           {variant.days.map((day) => (
             <DayCard
               key={day.dayIndex}
+              planId={plan.id}
+              variantId={variant.id}
+              onLock={(slot) => patchVariant(v => ({ ...v, days: v.days.map(d => d.dayIndex !== day.dayIndex ? d : { ...d, meals: d.meals.map(m => m.slot === slot ? { ...m, locked: !m.locked } : m) }) }))}
               day={day}
               open={openDay === day.dayIndex}
               onToggle={() => setOpenDay(openDay === day.dayIndex ? null : day.dayIndex)}
@@ -231,7 +230,8 @@ export function PlanDetailPage() {
               <p className="flex justify-between"><span className="text-ink-400">Дней</span><span>{variant.days.length}</span></p>
               <p className="flex justify-between"><span className="text-ink-400">Блюд</span><span>{variant.days.reduce((s, d) => s + d.meals.length, 0)}</span></p>
               <p className="flex justify-between"><span className="text-ink-400">Ккал/день (на 1 чел.)</span><span>{Math.round(totals.kcal / Math.max(1, variant.days.length))}</span></p>
-              <p className="flex justify-between"><span className="text-ink-400">Стоимость (все дни)</span><span>≈ {fmtMoney(totals.cost)}</span></p>
+              <p className="flex justify-between"><span className="text-ink-400">Упаковки, оценка</span><span>≈ {fmtMoney(totals.cost)}</span></p>
+              <p className="flex justify-between"><span className="text-ink-400">Расход продуктов</span><span>≈ {fmtMoney(totals.consumedCost)}</span></p>
               {plan.settings.budget ? (
                 <p className="flex justify-between">
                   <span className="text-ink-400">Бюджет</span>
@@ -281,6 +281,7 @@ export function PlanDetailPage() {
 // ---------------------------------------------------------------------------
 
 function DayCard({
+  planId, variantId, onLock,
   day,
   open,
   onToggle,
@@ -291,6 +292,9 @@ function DayCard({
   favorites,
   persons,
 }: {
+  planId: string;
+  variantId: string;
+  onLock: (slot: MealSlot) => void;
   day: PlanDay;
   open: boolean;
   onToggle: () => void;
@@ -301,8 +305,8 @@ function DayCard({
   favorites: string[];
   persons: number;
 }) {
-  const dayKcal = day.meals.reduce((s, m) => s + (byId.get(m.recipeId)?.nutrition.kcal ?? 0), 0);
-  const dayCost = day.meals.reduce((s, m) => s + (byId.get(m.recipeId)?.pricePerServing ?? 0), 0) * persons;
+  const dayKcal = day.meals.reduce((s, m) => { const metrics = mealMetrics(m, persons); return s + (metrics ? metrics.perServing.kcal * metrics.servings / persons : 0); }, 0);
+  const dayCost = day.meals.reduce((s, m) => s + (mealMetrics(m, persons)?.consumedCost ?? 0), 0);
 
   return (
     <Card className="overflow-hidden">
@@ -329,6 +333,9 @@ function DayCard({
             return (
               <MealRow
                 key={meal.slot}
+                href={`/recipes/${recipe.id}?plan=${planId}&variant=${variantId}&day=${day.dayIndex}&slot=${meal.slot}`}
+                onLock={() => onLock(meal.slot)}
+                persons={persons}
                 recipe={recipe}
                 meal={meal}
                 isFav={favorites.includes(recipe.id)}
@@ -348,6 +355,7 @@ function DayCard({
 }
 
 function MealRow({
+  href, onLock, persons,
   recipe,
   meal,
   isFav,
@@ -355,6 +363,9 @@ function MealRow({
   onReplace,
   onSwap,
 }: {
+  href: string;
+  onLock: () => void;
+  persons: number;
   recipe: IndexedRecipe;
   meal: PlanDay['meals'][number];
   isFav: boolean;
@@ -363,9 +374,10 @@ function MealRow({
   onSwap: () => void;
 }) {
   const slotInfo = MEAL_SLOTS.find((s) => s.id === meal.slot);
+  const metrics = mealMetrics(meal, persons);
   return (
     <div className="card group flex cursor-pointer flex-col gap-3 p-3 transition-all hover:border-brand-300 hover:shadow-lift active:scale-[0.995] sm:flex-row sm:items-center">
-      <Link to={`/recipes/${recipe.id}`} className="flex flex-1 items-center gap-3" title={`Открыть рецепт: ${recipe.title}`}>
+      <Link to={href} className="flex flex-1 items-center gap-3" title={`Открыть рецепт: ${recipe.title}`}>
         <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-2xl">
           <SmartImage
             src={recipe.image}
@@ -383,7 +395,7 @@ function MealRow({
           <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs font-bold text-ink-400">
             <span>{fmtTime(recipe.timeMinutes)}</span>
             <span>{difficultyLabel(recipe.difficulty)}</span>
-            <span>≈ {fmtMoney(recipe.pricePerServing)}/порция</span>
+            <span>≈ {fmtMoney((metrics?.consumedCost ?? 0) / Math.max(0.25, metrics?.servings ?? persons))}/порция</span>
             {meal.swap && (
               <span className="text-brand-600">⇄ {meal.swap.original} → {meal.swap.replacement}</span>
             )}
@@ -391,8 +403,9 @@ function MealRow({
         </div>
       </Link>
       <div className="flex items-center gap-1.5">
+        <button type="button" className="btn-icon" title={meal.locked ? "Открепить блюдо" : "Закрепить блюдо"} onClick={onLock} aria-pressed={Boolean(meal.locked)}>{meal.locked ? <Lock size={15} /> : <Unlock size={15} />}</button>
         <Link
-          to={`/recipes/${recipe.id}`}
+          to={href}
           className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-brand-700 transition hover:bg-brand-50"
         >
           <BookOpen size={14} /> Рецепт
@@ -403,7 +416,7 @@ function MealRow({
         <button type="button" className="btn-icon" title="Заменить ингредиент в этом блюде" onClick={onSwap}>
           <ArrowLeftRight size={15} />
         </button>
-        <button type="button" className="btn-ghost btn-sm" title="Заменить это блюдо другим" onClick={onReplace}>
+        <button type="button" disabled={meal.locked} className="btn-ghost btn-sm disabled:opacity-40" title={meal.locked ? "Сначала открепите блюдо" : "Заменить это блюдо другим"} onClick={onReplace}>
           <Repeat size={14} /> Заменить
         </button>
       </div>

@@ -9,4 +9,3 @@ verifyDepsBeforeRun: false
 # проекту не нужен (бинарники приходят через optionalDependencies). Пропускаем
 # их: установка проходит чисто и в песочнице, и на CI-раннерах GitHub.
 ignoreScripts: true
-

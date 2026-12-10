@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { magnitPlugin } from './server/magnit.mjs';
 
 // esbuild отключён: трансформация TSX идёт через Babel (@vitejs/plugin-react
 // с пресетами typescript+react), минификация — через terser. Это позволяет
@@ -9,6 +10,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [
+    magnitPlugin(),
     react({
       babel: {
         babelrc: false,

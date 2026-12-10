@@ -19,6 +19,7 @@ import { ALLERGEN_SHORTCUTS, POPULAR_PRODUCTS, searchProducts } from '../lib/exc
 import { generateMenu } from '../lib/ai/client';
 import { useAppStore } from '../lib/store';
 import { cls, datePlusDays, fmtMoney, plural, uid } from '../lib/format';
+import { planMetrics } from '../lib/planMetrics';
 import { RECIPES } from '../lib/recipesData';
 import { DemoNotice } from '../components/Layout';
 
@@ -696,6 +697,7 @@ function SummaryGrid({ settings }: { settings: WizardSettings }) {
     ['Режим', DIET_MODES.find((m) => m.id === settings.dietMode)?.label ?? '—'],
     ['Калорийность', settings.dailyKcal ? `${settings.dailyKcal} ккал/день` : 'не задана'],
     ['БЖУ', [settings.macros.protein && `Б ${settings.macros.protein}`, settings.macros.fat && `Ж ${settings.macros.fat}`, settings.macros.carbs && `У ${settings.macros.carbs}`].filter(Boolean).join(' · ') || 'не задано'],
+    ['Бюджет на весь план', settings.budget ? `${settings.budget.toLocaleString('ru-RU')} ₽` : 'не задан'],
     ['Период', `${settings.days} ${plural(settings.days, 'день', 'дня', 'дней')}`],
     ['Приёмы пищи', settings.mealSlots.map((s) => MEAL_SLOTS.find((m) => m.id === s)?.label).join(', ')],
     ['Человек', String(settings.persons)],
@@ -727,9 +729,10 @@ function VariantPreview({
 }) {
   const byId = useMemo(() => new Map(RECIPES.map((r) => [r.id, r])), []);
   const meals = variant.days.flatMap((d) => d.meals);
-  const totalKcal = meals.reduce((s, m) => s + (byId.get(m.recipeId)?.nutrition.kcal ?? 0), 0);
+  const metrics = planMetrics(variant,settings);
+  const totalKcal = metrics.days.reduce((s,d)=>s+d.nutrition.kcal,0);
   const avgKcal = meals.length ? Math.round(totalKcal / meals.length) : 0;
-  const totalCost = meals.reduce((s, m) => s + (byId.get(m.recipeId)?.pricePerServing ?? 0), 0) * settings.persons;
+  const totalCost = metrics.purchaseCost;
 
   return (
     <Card className="flex animate-fade-up flex-col p-5" hover>
@@ -743,9 +746,11 @@ function VariantPreview({
       <p className="mt-1 text-xs font-semibold text-ink-400">{variant.subtitle}</p>
       <div className="mt-4 space-y-2 text-sm font-bold text-ink-700">
         <p className="flex justify-between"><span className="text-ink-400">В среднем</span><span>{avgKcal} ккал/блюдо</span></p>
-        <p className="flex justify-between"><span className="text-ink-400">Стоимость</span><span>≈ {fmtMoney(totalCost)}</span></p>
+        <p className="flex justify-between"><span className="text-ink-400">Купить упаковки</span><span>≈ {fmtMoney(totalCost)}</span></p>
+        <p className="flex justify-between"><span className="text-ink-400">Расход продуктов</span><span>≈ {fmtMoney(metrics.consumedCost)}</span></p>
         <p className="flex justify-between"><span className="text-ink-400">Период</span><span>{variant.days.length} {plural(variant.days.length, 'день', 'дня', 'дней')}</span></p>
       </div>
+      {!!variant.warnings?.length && <details open className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-900"><summary className="cursor-pointer font-bold">Есть отклонения от целей: {variant.warnings.length}</summary>{variant.warnings.map(w=><p className="mt-2" key={w}>{w}</p>)}</details>}
       <Button className="mt-5 w-full" onClick={onChoose} variant={index === 0 ? 'primary' : 'outline'}>
         <Check size={16} /> Выбрать этот вариант
       </Button>

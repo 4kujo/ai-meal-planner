@@ -6,6 +6,9 @@
 
 import type { PlanVariant, WizardSettings } from '../types';
 import { generateVariants, type GenerateOptions, type ProgressFn } from './demoGenerator';
+import { getRecipe } from '../recipesData';
+import { recipeViolations } from '../exclusions';
+import { constraintWarnings } from '../planMetrics';
 
 export interface GenerationResult {
   variants: PlanVariant[];
@@ -42,6 +45,18 @@ async function requestFromAI(settings: WizardSettings, signal?: AbortSignal): Pr
     if (data.error) throw new Error(data.error);
     if (!Array.isArray(data.variants) || data.variants.length === 0) {
       throw new Error('ИИ-сервер вернул пустой результат');
+    }
+    for (const variant of data.variants) {
+      if(!variant.id || !Array.isArray(variant.days) || variant.days.length!==settings.days) throw new Error('ИИ вернул неполный план');
+      for(const day of variant.days) {
+        if(!Array.isArray(day.meals) || day.meals.length!==settings.mealSlots.length) throw new Error('ИИ пропустил приёмы пищи');
+        for(const meal of day.meals) {
+          const recipe=getRecipe(meal.recipeId);
+          if(!recipe || !settings.mealSlots.includes(meal.slot)) throw new Error('ИИ вернул неподдерживаемый рецепт или приём пищи');
+          if(recipeViolations(recipe,settings.excludedProducts,settings.excludedCategories).length) throw new Error('Меню ИИ нарушает исключения продуктов');
+        }
+      }
+      variant.warnings=constraintWarnings(variant,settings);
     }
     return data.variants;
   } finally {

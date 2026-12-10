@@ -1,7 +1,8 @@
 // ============ Агрегация списка покупок из плана питания ============
 
 import type { IngredientCategoryId, PlanVariant, Recipe, ShoppingItem, WizardSettings } from './types';
-import { normalizeName, roundQuantity, uid } from './format';
+import { normalizeName, uid } from './format';
+import { unitToGrams } from './nutrition';
 import { estimateItemTotal } from './prices';
 import { findCatalogEntry, findCatalogEntryExact, toBaseMeasure } from './catalog';
 import { classifyOptional } from './classifyOptional';
@@ -17,7 +18,9 @@ type UnitKind = 'г' | 'мл' | 'шт';
 
 /** К какому виду единиц привести продукт (кг→г, л→мл, ложки — по типу упаковки) */
 function unitKindFor(unit: string, entryName: string, category: IngredientCategoryId): UnitKind {
-  if (unit === 'шт') return 'шт';
+  const entry = findCatalogEntryExact(entryName, category);
+  if (entry?.packUnit === 'шт') return 'шт';
+  if (unit === 'шт') return 'г';
   if (unit === 'мл' || unit === 'л') return 'мл';
   if (unit === 'кг' || unit === 'г') return 'г';
   if (unit === 'ст. л.' || unit === 'ч. л.') {
@@ -37,6 +40,8 @@ function quantityInKind(
   kind: UnitKind,
 ): number {
   switch (unit) {
+    case 'шт':
+      return kind === 'шт' ? quantity : unitToGrams(quantity, unit, category, name);
     case 'кг':
       return kind === 'г' ? quantity * 1000 : quantity;
     case 'л':
@@ -89,22 +94,24 @@ export function aggregateIngredients(
     for (const meal of day.meals) {
       const recipe = recipesById.get(meal.recipeId);
       if (!recipe) continue;
-      const factor = persons / Math.max(1, recipe.servings);
+      const factor = (meal.servings ?? persons) / Math.max(1, recipe.servings);
       for (const ing of recipe.ingredients) {
         let name = ing.name;
         if (meal.swap && normalizeName(ing.name) === normalizeName(meal.swap.original)) {
           name = meal.swap.replacement;
         }
-        const canonical = canonicalProductName(name, ing.category);
-        const kind = unitKindFor(ing.unit, canonical, ing.category);
-        const qty = quantityInKind(ing.quantity * factor, ing.unit, ing.category, canonical, kind);
+        const category = findCatalogEntryExact(name, ing.category)?.category ?? ing.category;
+        const canonical = canonicalProductName(name, category);
+        const kind = unitKindFor(ing.unit, canonical, category);
+        let qty = quantityInKind(ing.quantity * factor, ing.unit, category, canonical, kind);
+        if (kind === 'шт' && ing.unit !== 'шт') qty = unitToGrams(ing.quantity * factor, ing.unit, category, name) / unitToGrams(1, 'шт', category, name);
         const unit = kind === 'г' ? 'г' : kind === 'мл' ? 'мл' : 'шт';
         const key = `${canonical}|${unit}`;
-        const cls = classifyOptional(name, ing.category);
+        const cls = classifyOptional(name, category, { recipe, ingredient: { ...ing, name, category } });
 
         const existing = acc.get(key);
         if (existing) {
-          existing.quantity = roundQuantity(existing.quantity + qty);
+          existing.quantity += qty;
           if (!existing.recipeRefs.includes(recipe.id)) existing.recipeRefs.push(recipe.id);
           // Позиция опциональна, только если ВСЕ вхождения опциональны
           if (!cls.optional) {
@@ -121,8 +128,8 @@ export function aggregateIngredients(
           acc.set(key, {
             key,
             name: canonical,
-            category: ing.category,
-            quantity: roundQuantity(qty),
+            category,
+            quantity: qty,
             unit,
             recipeRefs: [recipe.id],
             optional: cls.optional,
@@ -133,7 +140,7 @@ export function aggregateIngredients(
       }
     }
   }
-  return [...acc.values()].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  return [...acc.values()].map(i => ({ ...i, quantity: Math.round(i.quantity * 1000) / 1000 })).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
 }
 
 /** Собирает ShoppingItem[] из агрегированных ингредиентов */
@@ -144,6 +151,8 @@ export function buildShoppingItems(
 ): ShoppingItem[] {
   return aggregateIngredients(variant, settings, recipesById).map((a) => ({
     id: uid(),
+    sourceKey: a.key,
+    generatedQuantity: a.quantity,
     name: a.name,
     category: a.category,
     quantity: a.quantity,
@@ -177,13 +186,13 @@ export interface ShoppingStats {
 export function shoppingStats(items: ShoppingItem[]): ShoppingStats {
   const main = items.filter((i) => !i.optional);
   const total = items.length;
-  const bought = items.filter((i) => i.checked).length;
+  const bought = main.filter((i) => i.checked).length;
   const atHome = items.filter((i) => i.haveAtHome).length;
   return {
     total,
     bought,
     atHome,
-    remaining: Math.max(0, total - bought),
+    remaining: main.filter(i=>!i.checked&&!i.haveAtHome).length,
     optionalCount: total - main.length,
     mainCount: main.length,
   };

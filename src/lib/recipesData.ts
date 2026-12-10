@@ -5,7 +5,7 @@
 import type { CuisineId, MealSlot, Nutrition, Recipe, WizardSettings } from './types';
 import { CUISINES } from './types';
 import { computeDerivedDietFlags, estimateRecipeNutrition, isHealthyMeal } from './nutrition';
-import { estimateRecipeCost } from './prices';
+import { estimateConsumedCost } from './prices';
 import { recipeViolations } from './exclusions';
 import { normalizeName } from './format';
 
@@ -29,7 +29,7 @@ const RAW: Recipe[] = [...intl1Raw, ...intl2Raw, ...intl3Raw, ...intl4Raw, ...in
 function normalizeRecipe(r: Recipe): IndexedRecipe {
   const nutrition = estimateRecipeNutrition(r);
   const dietFlags = computeDerivedDietFlags(r, nutrition.perServing);
-  const cost = estimateRecipeCost(r.ingredients);
+  const cost = estimateConsumedCost(r.ingredients);
   const recipe: IndexedRecipe = {
     ...r,
     servings: Math.max(1, Math.round(r.servings || 2)),

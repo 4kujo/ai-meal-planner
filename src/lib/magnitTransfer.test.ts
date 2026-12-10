@@ -1,0 +1,27 @@
+import {describe,expect,it} from 'vitest';
+import {buildMagnitTransfer,magnitTransferUrl} from './magnitTransfer';
+import type {ShoppingItem} from './types';
+
+const product={sku:'12345',name:'Молоко 930мл',brand:'Марка',price:99,packSize:930,packUnit:'мл' as const,kind:'pack' as const,url:'https://magnit.ru/product/12345',rating:4.8,reviewCount:30,inStock:true,updatedAt:new Date().toISOString(),city:'Ульяновск',storeCode:'997309'};
+const item:ShoppingItem={id:'a',name:'молоко',quantity:100,unit:'мл',category:'dairy',checked:false,haveAtHome:false,manual:true,recipeRefs:[],selectedProduct:product};
+describe('пакет переноса в Магнит',()=>{
+  it('объединяет один SKU до округления упаковок',()=>{
+    const result=buildMagnitTransfer([item,{...item,id:'b'}],'Ульяновск','997309');
+    expect(result.items).toHaveLength(1);expect(result.items[0].quantity).toBe(1);
+  });
+  it('не переносит купленное, опциональное и имеющееся дома',()=>{
+    const result=buildMagnitTransfer([item,{...item,id:'b',haveAtHome:true},{...item,id:'c',optional:true},{...item,id:'d',checked:true}],'Ульяновск','997309');
+    expect(result.items[0].quantity).toBe(1);
+  });
+  it('не создаёт молча неполный список при неизвестной цене',()=>{
+    expect(()=>buildMagnitTransfer([item,{...item,id:'b',selectedProduct:undefined}],'Ульяновск','997309')).toThrow('Выберите товар');
+  });
+  it('вес передаётся в граммах, а данные находятся во фрагменте ссылки',()=>{
+    const payload=buildMagnitTransfer([{...item,quantity:0.5,unit:'кг',selectedProduct:{...product,kind:'weight',packUnit:'г'}}],'Ульяновск','997309');
+    expect(payload.items[0].quantity).toBe(500);
+    const url=new URL(magnitTransferUrl(payload));
+    expect(url.origin).toBe('https://magnit.ru');expect(url.search).toBe('');
+    const encoded=url.hash.slice('#meal-planner='.length).replace(/-/g,'+').replace(/_/g,'/');
+    expect(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))))).toEqual(payload);
+  });
+});

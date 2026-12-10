@@ -1,0 +1,27 @@
+name: Check project
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - run: node --check extensions/magnit-cart/background.js && node --check extensions/magnit-cart/content.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: magnit-cart-extension
+          path: public/magnit-cart-extension.zip

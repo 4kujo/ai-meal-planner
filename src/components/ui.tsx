@@ -132,7 +132,7 @@ export function Stepper({
   step?: number;
   suffix?: string;
 }) {
-  const round = (v: number) => Math.round(v * 10) / 10;
+  const round = (v: number) => Math.round(v * 1000) / 1000;
   return (
     <div className="inline-flex items-center gap-1 rounded-2xl border border-ink-900/10 bg-white p-1">
       <button
@@ -335,7 +335,7 @@ export function SmartImage({
 
   return (
     <img
-      src={src}
+        src={showFallback ? bg : src}
       alt={alt}
       loading="lazy"
       decoding="async"

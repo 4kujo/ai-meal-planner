@@ -6,6 +6,8 @@ import { ArrowUpToLine, ClipboardCopy, Home, Plus, RefreshCw, ShoppingBasket, St
 import type { IngredientCategoryId, ShoppingItem } from '../lib/types';
 import { INGREDIENT_CATEGORIES } from '../lib/types';
 import { estimateItemTotal, type ItemEstimate } from '../lib/prices';
+import { estimateConsumedCost } from '../lib/prices';
+import { isCurrentProduct, purchaseForProduct } from '../lib/magnit';
 import { shoppingStats } from '../lib/shopping';
 import { useAppStore } from '../lib/store';
 import { RECIPES } from '../lib/recipesData';
@@ -15,6 +17,7 @@ import { DemoNotice } from '../components/Layout';
 
 /** Подпись оценки: «цена за упаковку/кг» и «стоимость покупки» раздельно */
 export function formatEstimate(est: ItemEstimate): { unit: string; total: string } {
+  if(est.known===false) return {unit:'Размер упаковки уточняется после выбора товара',total:'Нет данных'};
   if (est.kind === 'pack' && est.packsNeeded !== null) {
     const unit = `${fmtMoney(est.pricePerPack ?? 0)}/уп · ${est.packsNeeded} × ${est.packSize ?? ''} ${est.packUnit ?? ''}`;
     return { unit, total: fmtMoney(est.cost) };
@@ -27,6 +30,8 @@ const recipeTitle = (id: string) => RECIPES.find((r) => r.id === id)?.title ?? i
 
 export function ShoppingPage() {
   const shopping = useAppStore((s) => s.shopping);
+  const city = useAppStore(s=>s.profile.city);
+  const storeCode = useAppStore(s=>s.profile.magnitStoreCode);
   const plans = useAppStore((s) => s.plans);
   const toggleChecked = useAppStore((s) => s.toggleItemChecked);
   const toggleHome = useAppStore((s) => s.toggleItemHome);
@@ -53,7 +58,7 @@ export function ShoppingPage() {
     [mainItems],
   );
   const optionalTotal = useMemo(
-    () => optionalItems.reduce((s, i) => s + estimateItemTotal(i.name, i.category, i.quantity, i.unit).cost, 0),
+    () => optionalItems.filter(i=>!i.haveAtHome).reduce((s, i) => s + estimateItemTotal(i.name, i.category, i.quantity, i.unit).cost, 0),
     [optionalItems],
   );
 
@@ -123,7 +128,7 @@ export function ShoppingPage() {
               <ClipboardCopy size={15} /> Скопировать
             </Button>
             <Button onClick={() => navigate('/stores')}>
-              <Store size={15} /> Сравнить цены
+              <Store size={15} /> Выбрать марки
             </Button>
           </div>
         }
@@ -134,7 +139,8 @@ export function ShoppingPage() {
         <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-xs font-semibold text-ink-600">
           <span>🏠 Отметьте «есть дома» — товар не попадёт в расчёт стоимости</span>
           <span>📦 Упаковки считаются с округлением вверх: 700 г при упаковке 500 г = 2 шт.</span>
-          <span>🧾 Редкие ингредиенты вынесены в блок «Опционально» и не влияют на стоимость основной корзины</span>
+          <span>⚖️ Перевод штук и ложек в вес приблизительный; количество можно уточнить.</span>
+          <span>🧾 Необязательные по рецепту ингредиенты вынесены в блок «Опционально» и не влияют на стоимость основной корзины</span>
         </div>
       </div>
 
@@ -148,9 +154,12 @@ export function ShoppingPage() {
                 {stats.bought} из {stats.mainCount} основных куплено
               </p>
               <p className="text-xs font-bold text-ink-400">
-                {stats.atHome > 0 && `${stats.atHome} уже есть дома · `}≈ {fmtMoney(mainTotal)} основные
+                {stats.atHome > 0 && `${stats.atHome} уже есть дома · `}Упаковки, оценка: ≈ {fmtMoney(mainTotal)}
                 {optionalItems.length > 0 && <> · ≈ {fmtMoney(optionalTotal)} опционально</>}
               </p>
+              <p className="mt-1 text-xs text-ink-500">Расход продуктов: ≈ {fmtMoney(estimateConsumedCost(mainItems.filter(i=>!i.haveAtHome)))}</p>
+              {shopping.items.some(i=>i.unit==='уп.'&&!i.haveAtHome)&&<p className="mt-1 text-xs text-amber-800">Позиции в упаковках без известного размера не включены в оценку. Выберите конкретный товар в Магните.</p>}
+              <p className="mt-1 text-xs text-ink-500">Подтверждённая сумма выбранных товаров — в корзине Магнита.</p>
             </div>
           </div>
           <div className="flex gap-2">
@@ -178,17 +187,20 @@ export function ShoppingPage() {
           <div className="divide-y divide-ink-900/5">
             {items.map((item) => {
               const est = estimateItemTotal(item.name, item.category, item.quantity, item.unit);
+              const selected = isCurrentProduct(item.selectedProduct,city,storeCode) ? item.selectedProduct : undefined;
+              const actual = selected ? purchaseForProduct(selected,item) : null;
               const estLabel = formatEstimate(est);
               return (
                 <div
                   key={item.id}
-                  className={cls('flex items-center gap-3 px-5 py-3 transition-colors', item.checked && 'bg-brand-50/50')}
+                  className={cls('flex flex-wrap items-center gap-3 px-5 py-3 transition-colors', item.checked && 'bg-brand-50/50')}
                 >
                   <CheckCircle checked={item.checked} onClick={() => toggleChecked(item.id)} />
-                  <div className="min-w-0 flex-1">
-                    <p className={cls('truncate text-sm font-extrabold', item.checked ? 'text-ink-300 line-through' : 'text-ink-900')}>
+                  <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-0">
+                    <p className={cls('truncate text-sm font-extrabold', item.checked || item.haveAtHome ? 'text-ink-300 line-through' : 'text-ink-900')}>
                       {item.name}
                     </p>
+                    {selected && !item.haveAtHome && <p className="mt-1 text-xs font-medium text-brand-700">{selected.name} · {actual ? fmtMoney(actual.totalCost) : 'Нет данных'}</p>}
                     <p className="text-[11px] font-semibold text-ink-300">
                       {item.manual ? 'добавлено вручную' : item.recipeRefs.length > 0 ? `в ${item.recipeRefs.length} ${plural(item.recipeRefs.length, 'блюде', 'блюдах', 'блюдах')}` : ''}
                     </p>
@@ -197,7 +209,7 @@ export function ShoppingPage() {
                         <span className="text-brand-600">🏠 уже есть дома</span>
                       ) : (
                         <>
-                          <span>{estLabel.unit}</span>
+                          <span>Оценка: {estLabel.unit}</span>
                           <span className="mx-1.5 text-ink-200">·</span>
                           <span className="font-extrabold text-ink-700">к покупке: {estLabel.total}</span>
                           {est.packsNeeded !== null && est.packsNeeded > 1 && (
@@ -209,7 +221,8 @@ export function ShoppingPage() {
                       )}
                     </p>
                   </div>
-                  {!item.manual && (
+                  <div className="ml-auto flex items-center gap-1.5">
+                  {(
                     <button
                       type="button"
                       title={item.haveAtHome ? 'Уже есть дома — нажмите, чтобы убрать отметку' : 'Отметить «уже есть дома»'}
@@ -222,11 +235,13 @@ export function ShoppingPage() {
                       <Home size={14} />
                     </button>
                   )}
+                  <button type="button" className="btn-icon h-8 w-8 text-amber-700" title="Сделать опциональным" aria-label={`Сделать ${item.name} опциональным`} onClick={()=>setItemOptional(item.id,true)}>↧</button>
                   <Stepper value={item.quantity} onChange={(v) => setQty(item.id, v)} min={0.5} step={0.5} />
                   <span className="w-8 text-right text-xs font-extrabold text-ink-400">{item.unit}</span>
                   <button type="button" className="btn-icon hover:!bg-red-50 hover:!text-red-600" onClick={() => removeItem(item.id)} title="Удалить">
                     <X size={15} />
                   </button>
+                  </div>
                 </div>
               );
             })}
@@ -243,7 +258,7 @@ export function ShoppingPage() {
                 🧾 Опционально ({optionalItems.length}) · ≈ {fmtMoney(optionalTotal)}
               </p>
               <p className="text-[11px] font-bold text-amber-700/80">
-                не влияют на стоимость основной корзины и сравнение магазинов
+                не влияют на стоимость основной корзины Магнита
               </p>
             </div>
           </div>

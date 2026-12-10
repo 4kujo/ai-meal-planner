@@ -62,8 +62,8 @@ describe('объединение одинаковых продуктов с ра
     const agg = aggregateIngredients(oneDayVariant(['r1', 'r2']), PERSONS_1, new Map([['r1', r1], ['r2', r2]]));
     const onion = agg.filter((a) => a.name === 'лук репчатый');
     expect(onion).toHaveLength(1);
-    expect(onion[0].quantity).toBe(3);
-    expect(onion[0].unit).toBe('шт');
+    expect(onion[0].quantity).toBe(300);
+    expect(onion[0].unit).toBe('г');
   });
 
   it('кг и г складываются с приведением к граммам', () => {
@@ -99,13 +99,14 @@ describe('объединение одинаковых продуктов с ра
 describe('классификация: основные и опциональные товары', () => {
   it('редкие ингредиенты попадают в «Опционально» с причиной и аналогом', () => {
     const r1 = makeRecipe('r1', [
+      { name: 'куриное филе', quantity: 800, unit: 'г', category: 'poultry' },
       { name: 'сакэ', quantity: 50, unit: 'мл', category: 'beverages' },
       { name: 'мирин', quantity: 30, unit: 'мл', category: 'sauces' },
       { name: 'устричный соус', quantity: 15, unit: 'мл', category: 'sauces' },
       { name: 'рисовый уксус', quantity: 20, unit: 'мл', category: 'sauces' },
     ]);
     const agg = aggregateIngredients(oneDayVariant(['r1']), PERSONS_1, new Map([['r1', r1]]));
-    for (const a of agg) {
+    for (const a of agg.filter(i=>i.name!=='куриное филе')) {
       expect(a.optional).toBe(true);
       expect(a.optionalReason.length).toBeGreaterThan(5);
     }
@@ -124,10 +125,10 @@ describe('классификация: основные и опциональны
     for (const a of agg) expect(a.optional).toBe(false);
   });
 
-  it('вино в рецепте классифицируется как опциональное', () => {
+  it('вино, составляющее весь рецепт, нельзя автоматически исключать', () => {
     const r1 = makeRecipe('r1', [{ name: 'вино красное сухое', quantity: 150, unit: 'мл', category: 'beverages' }]);
     const agg = aggregateIngredients(oneDayVariant(['r1']), PERSONS_1, new Map([['r1', r1]]));
-    expect(agg[0].optional).toBe(true);
+    expect(agg[0].optional).toBe(false);
   });
 });
 

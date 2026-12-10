@@ -12,7 +12,8 @@ import { PlanDetailPage } from './pages/PlanDetail';
 import { RecipesPage } from './pages/Recipes';
 import { RecipeDetailPage } from './pages/RecipeDetail';
 import { ShoppingPage } from './pages/Shopping';
-import { StoresPage } from './pages/Stores';
+import { StoresPage } from './pages/Magnit';
+import { DeliveryPage } from './pages/Delivery';
 import { ProfilePage } from './pages/Profile';
 import { NotFoundPage } from './pages/NotFound';
 
@@ -57,6 +58,7 @@ export default function App() {
             <Route path="/recipes/:id" element={<RecipeDetailPage />} />
             <Route path="/shopping" element={<ShoppingPage />} />
             <Route path="/stores" element={<StoresPage />} />
+            <Route path="/delivery" element={<DeliveryPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
