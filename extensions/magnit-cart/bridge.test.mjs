@@ -3,7 +3,7 @@ import {magnitBridge} from './bridge.mjs';
 
 let state,carts,request,payload,details,address;
 beforeEach(()=>{
-  state={$scurrentStore:{externalId:{storeCode:'997309'},address:'г Ульяновск'},$srequestShopType:'2',$scurrentServiceType:'dostavka',$scurrentStoreDeliveryType:'delivery'};
+  state={$scurrentStore:{externalId:{storeCode:'997309'},address:'г Ульяновск'},$srequestShopType:'dostavka',$scurrentCatalogType:'3',$scurrentServiceType:'dostavka',$scurrentStoreDeliveryType:'delivery'};
   address={id:'address'};
   carts=[{id:'cart',service:'dostavka',storeCode:'997309',deliveryType:'delivery',addressId:'address',items:[{goodId:'111',qnty:1},{goodId:'999',qnty:3}]}];
   details={111:{id:'111',storeCode:'997309',name:'Молоко',quantity:20,price:9999,weighted:{isWeighted:false}},222:{id:'222',storeCode:'997309',name:'Фарш',quantity:7000,weighted:{isWeighted:true,step:600,unitPrice:35999}}};
@@ -23,6 +23,16 @@ afterEach(()=>vi.unstubAllGlobals());
 const writes=()=>request.mock.calls.filter(([path,options])=>options?.method==='PUT');
 
 describe('перенос корзины в сессии Магнита',()=>{
+  it.each(['express','dostavka'])('распознаёт каталог доставки %s и проверяет товары в нём',async service=>{
+    state.$srequestShopType=service;state.$scurrentServiceType=service;
+    carts[0].service=service;
+    const preview=await magnitBridge('prepare',payload);
+    expect(preview.ok).toBe(true);expect(preview.rows.every(row=>!row.error)).toBe(true);
+    const goods=request.mock.calls.filter(([path])=>path.startsWith('/v2/goods/'));
+    expect(goods).toHaveLength(2);
+    for(const [,options] of goods) expect(options.query).toEqual({storetype:service,catalogtype:'3'});
+    expect(writes()).toHaveLength(0);
+  });
   it('проверяет живые товары, округляет вес до шага и сохраняет чужие позиции',async()=>{
     const preview=await magnitBridge('prepare',payload);
     expect(preview.ok).toBe(true);expect(writes()).toHaveLength(0);
@@ -46,6 +56,8 @@ describe('перенос корзины в сессии Магнита',()=>{
   it('смена адреса, магазина или количества требует новой проверки',async()=>{
     const preview=await magnitBridge('prepare',payload);
     address.id='another';expect((await magnitBridge('commit',payload,preview)).ok).toBe(false);
+    address.id='address';state.$scurrentCatalogType='1';expect((await magnitBridge('commit',payload,preview)).ok).toBe(false);
+    state.$scurrentCatalogType='3';
     address.id='address';state.$scurrentStore.externalId.storeCode='000';expect((await magnitBridge('commit',payload,preview)).ok).toBe(false);
     state.$scurrentStore.externalId.storeCode='997309';carts[0].items[0].qnty=5;expect((await magnitBridge('commit',payload,preview)).ok).toBe(false);
     expect(writes()).toHaveLength(0);

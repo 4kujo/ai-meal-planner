@@ -28,15 +28,20 @@ export async function magnitBridge(command, payload, prepared) {
       const store = read('currentStore');
       const code = String(store?.externalId?.storeCode ?? read('requestShopCode') ?? '');
       const type = String(read('requestShopType') ?? '');
+      const catalogType = String(read('currentCatalogType') ?? '');
       const service = read('currentServiceType');
       const deliveryType = read('currentStoreDeliveryType');
-      if (deliveryType !== 'delivery' || !['express','dostavka'].includes(service) || !/^\d+$/.test(code) || !/^\d+$/.test(type)) {
+      if (deliveryType !== 'delivery' || !['express','dostavka'].includes(service) || !/^\d+$/.test(code)) {
         throw Error('В Магните выберите «Доставка», укажите адрес и магазин, затем нажмите «Проверить товары».');
+      }
+      // Delivery uses named shop types; numeric types describe offline shops.
+      if (!/^(?:\d{1,2}|express|dostavka)$/.test(type) || !['1','2','3','4','b1'].includes(catalogType)) {
+        throw Error('Не удалось определить каталог магазина доставки. Обновите страницу Магнита и повторите проверку.');
       }
       const addressId = app.$pinia?._s?.get('customerAddress')?.activeAddress?.id ?? null;
       if(!addressId)throw Error('Выберите сохранённый адрес доставки в Магните и повторите проверку.');
-      const key = JSON.stringify([code,type,service,deliveryType,addressId]);
-      return {code,type,service,deliveryType,addressId,key,address:String(store?.address ?? '')};
+      const key = JSON.stringify([code,type,catalogType,service,deliveryType,addressId]);
+      return {code,type,catalogType,service,deliveryType,addressId,key,address:String(store?.address ?? '')};
     };
     const ctx = context();
     const query = { service:ctx.service, storeCode:ctx.code };
@@ -55,7 +60,7 @@ export async function magnitBridge(command, payload, prepared) {
         while(cursor < entries.length) {
           const item = entries[cursor++];
           try {
-            const detail = await request(`/v2/goods/${item.sku}/stores/${ctx.code}`, {method:'GET',query:{storetype:ctx.type,catalogtype:'1'},headers});
+            const detail = await request(`/v2/goods/${item.sku}/stores/${ctx.code}`, {method:'GET',query:{storetype:ctx.type,catalogtype:ctx.catalogType},headers});
             if(String(detail.id)!==item.sku || detail.storeCode && String(detail.storeCode)!==ctx.code) throw Error('Магазин не подтвердил этот товар');
             if(detail.isForAdults || detail.isBiometryRequired || detail.pickupOnly) throw Error('Товар недоступен для обычной доставки');
             if(detail.isMissing || !(Number(detail.quantity)>0)) throw Error('Нет в наличии в магазине доставки');
