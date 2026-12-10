@@ -1,0 +1,7 @@
+{
+  "project_id": "appgprj_6b1a79468c708191aed80564224d7760",
+  "service_url": "https://ai-meal-planner-magnit-4kujo.branchingapricot4.chatgpt.site",
+  "api_url": "https://ai-meal-planner-magnit-4kujo.branchingapricot4.chatgpt.site/api/magnit",
+  "frontend_origin": "https://4kujo.github.io",
+  "source_files": ["server/magnit.mjs", "server/worker.mjs"]
+}
