@@ -36,26 +36,37 @@ export async function magnitBridge(command, payload, prepared) {
     };
     const context = () => {
       if (typeof app?.$omniWebTransport !== 'function') throw Error('Страница Магнита ещё загружается или изменилась. Обновите страницу и повторите проверку.');
+      // Read the same computed request as Magnit's cart. Never combine a
+      // partially loaded delivery selection with the previous shop in Nuxt.
+      const host = app.$ecomStoreHost;
+      const active = host?.request?.value ?? host?.request;
       const state = app.payload?.state ?? {};
-      // Nuxt useState prefixes application keys with "$s".
       const read = key => state['$s' + key] ?? state[key];
-      const store = read('currentStore');
-      const code = String(store?.externalId?.storeCode ?? read('requestShopCode') ?? '');
-      const type = String(read('requestShopType') ?? '');
-      const catalogType = String(read('currentCatalogType') ?? '');
-      const service = read('currentServiceType');
-      const deliveryType = read('currentStoreDeliveryType');
-      if (deliveryType !== 'delivery' || !['express','dostavka'].includes(service) || !/^\d+$/.test(code)) {
-        throw Error('В Магните выберите «Доставка», укажите адрес и магазин, затем нажмите «Проверить товары».');
-      }
+      const store = host ? (host.detail?.value ?? host.detail) : read('currentStore');
+      const shop = host ? active : {
+        storeCode:store?.externalId?.storeCode ?? read('requestShopCode'),
+        shopType:read('requestShopType'), catalogType:read('currentCatalogType'),
+        service:read('currentServiceType'), deliveryType:read('currentStoreDeliveryType'),
+      };
+      const code = String(shop?.storeCode ?? '');
+      const type = String(shop?.shopType ?? '');
+      const catalogType = String(shop?.catalogType ?? '');
+      const service = shop?.service;
+      const deliveryType = shop?.deliveryType;
+      if (!deliveryType) throw Error('Магнит не передал способ получения. Откройте корзину доставки и повторите проверку.');
+      if (deliveryType !== 'delivery') throw Error('В Магните выбран другой способ получения. Выберите «Доставка» и повторите проверку.');
+      if (!['express','dostavka'].includes(service)) throw Error('Не удалось определить продуктовую доставку. Выберите «Магнит» или «Экспресс».');
+      if (!/^\d+$/.test(code)) throw Error('Магнит не передал код магазина для этого адреса. Повторите проверку.');
       // Delivery uses named shop types; numeric types describe offline shops.
       if (!/^(?:\d{1,2}|express|dostavka)$/.test(type) || !['1','2','3','4','b1'].includes(catalogType)) {
         throw Error('Не удалось определить каталог магазина доставки. Обновите страницу Магнита и повторите проверку.');
       }
-      const addressId = app.$pinia?._s?.get('customerAddress')?.activeAddress?.id ?? null;
+      const customer = app.$pinia?._s?.get('customerAddress');
+      const addressId = customer?.loadingState?.addressList ? null : customer?.activeAddress?.id;
       if(!addressId)throw Error('Выберите сохранённый адрес доставки в Магните и повторите проверку.');
       const key = JSON.stringify([code,type,catalogType,service,deliveryType,addressId]);
-      return {code,type,catalogType,service,deliveryType,addressId,key,address:String(store?.address ?? '')};
+      const sameShop = String(store?.externalId?.storeCode ?? '') === code;
+      return {code,type,catalogType,service,deliveryType,addressId,key,address:sameShop ? String(store?.address ?? '') : ''};
     };
     // The address and the store are hydrated independently after navigation.
     let ctx;

@@ -24,6 +24,57 @@ afterEach(()=>vi.unstubAllGlobals());
 const writes=()=>request.mock.calls.filter(([path,options])=>options?.method==='PUT');
 
 describe('перенос корзины в сессии Магнита',()=>{
+  it('использует активную экспресс-доставку Магнита вместо старых настроек Nuxt',async()=>{
+    const shop={storeCode:'730185',shopType:'express',storeType:'MM',catalogType:'2',service:'express',deliveryType:'delivery'};
+    const app=window.useNuxtApp();
+    app.$ecomStoreHost={request:{value:shop},detail:{value:{address:'Старый магазин',externalId:{storeCode:'997309'}}}};
+    window.useNuxtApp=()=>app;
+    state.$scurrentStoreDeliveryType='pickup';
+    for (const product of Object.values(details))product.storeCode=shop.storeCode;
+    carts=[];
+    const preview=await magnitBridge('prepare',payload);
+    expect(preview).toMatchObject({ok:true,storeCode:'730185',storeAddress:''});
+    expect(request.mock.calls[1]).toMatchObject(['/v2/goods/111/stores/730185',
+      {query:{storetype:'express',catalogtype:'2'},headers:{'x-service':'express','x-store-code':'730185'}}]);
+    expect((await magnitBridge('commit',payload,preview)).ok).toBe(true);
+    expect(writes()[0][1].query).toEqual({service:'express',storeCode:'730185'});
+  });
+  it('терпеливо ждёт новый магазин и адрес, не запрашивая старую корзину',async()=>{
+    vi.useFakeTimers();
+    try {
+      const app=window.useNuxtApp();
+      const customer=app.$pinia._s.get('customerAddress');
+      customer.loadingState={addressList:true};
+      const current={value:null};
+      app.$ecomStoreHost={request:current};
+      window.useNuxtApp=()=>app;
+      const waiting=magnitBridge('prepare',payload);
+      await vi.advanceTimersByTimeAsync(500);
+      expect(request).not.toHaveBeenCalled();
+      current.value={storeCode:'997309',shopType:'dostavka',catalogType:'2',service:'dostavka',deliveryType:'delivery'};
+      await vi.advanceTimersByTimeAsync(500);
+      expect(request).not.toHaveBeenCalled();
+      customer.loadingState.addressList=false;
+      await vi.advanceTimersByTimeAsync(300);
+      const preview=await waiting;
+      expect(preview.ok).toBe(true);
+      current.value.deliveryType='pickup';
+      expect((await magnitBridge('commit',payload,preview)).ok).toBe(false);
+      expect(writes()).toHaveLength(0);
+    } finally {vi.useRealTimers();}
+  });
+  it('не полагается на старые ключи при наличии нового магазина без Nuxt state',async()=>{
+    const app=window.useNuxtApp();
+    app.payload={};
+    app.$ecomStoreHost={request:{storeCode:'997309',shopType:'dostavka',catalogType:2,service:'dostavka',deliveryType:'delivery'}};
+    window.useNuxtApp=()=>app;
+    const preview=await magnitBridge('prepare',payload);
+    expect(preview.ok).toBe(true);
+    expect(preview.rows.every(row=>!row.error)).toBe(true);
+    app.$ecomStoreHost.request.storeCode='730185';
+    expect((await magnitBridge('commit',payload,preview)).ok).toBe(false);
+    expect(writes()).toHaveLength(0);
+  });
   it('читает общий список корзин, создаёт первую и подтверждает добавление чтением',async()=>{
     carts=[];
     const preview=await magnitBridge('prepare',payload);
