@@ -26,15 +26,20 @@ export function purchaseForProduct(product: MagnitProduct, item: Pick<ShoppingIt
     product.kind==='pack'?{packSize:product.packSize,packUnit:product.packUnit}:null,
     needed,product.price);
 }
-export function isCurrentProduct(product: MagnitProduct | undefined, city: string, storeCode?: string) {
+export function isSelectedProduct(product: MagnitProduct | undefined, city: string, storeCode?: string): product is MagnitProduct {
   const normalize=(value:string)=>value.trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
-  const age=product?Date.now()-Date.parse(product.updatedAt):Infinity;
-  return Boolean(product && product.city && normalize(product.city)===normalize(city) && storeCode && product.storeCode===storeCode && age>=0 && age<15*60*1000 && product.inStock && product.price!==null);
+  return Boolean(product?.city && normalize(product.city)===normalize(city) && storeCode &&
+    product.storeCode===storeCode && product.inStock && product.price!==null && product.price>0);
+}
+export function isCurrentProduct(product: MagnitProduct | undefined, city: string, storeCode?: string) {
+  if(!isSelectedProduct(product,city,storeCode))return false;
+  const age=Date.now()-Date.parse(product.updatedAt);
+  return age>=0 && age<15*60*1000;
 }
 export function orderText(items: ShoppingItem[], city: string, storeCode?: string) {
   return items.filter(i=>!i.haveAtHome&&!i.optional&&!i.checked).map(i=>{
     const p=i.selectedProduct;
-    if(!p || !isCurrentProduct(p,city,storeCode)) return `${i.name}: ${i.quantity} ${i.unit} — товар нужно выбрать / обновить`;
+    if(!isSelectedProduct(p,city,storeCode)) return `${i.name}: ${i.quantity} ${i.unit} — товар нужно выбрать`;
     const math=purchaseForProduct(p,i);
     if(!math) return `${i.name}: ${i.quantity} ${i.unit} — нужно уточнить размер упаковки / выбрать товар`;
     return `${p.name} — ${math.packsNeeded !== null ? `${math.packsNeeded} уп.` : `${math.neededInPackUnits} г`}\n${p.url}`;

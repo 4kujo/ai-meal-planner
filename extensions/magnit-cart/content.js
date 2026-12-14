@@ -18,31 +18,48 @@
   const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB'}).format(n);
   const button=(text,action,primary=false)=>{const element=make('button',text,primary?'primary':'');element.disabled=busy;element.addEventListener('click',action);panel.append(element);return element;};
   const heading=()=>{
-    panel.replaceChildren();
+    panel.replaceChildren();panel.scrollTop=0;
     const close=make('button','×','close');close.title='Закрыть панель и отменить перенос';
-    close.addEventListener('click',()=>{if(!busy){void send({command:'pending',clear:true});host.remove();}});close.disabled=busy;
+    close.addEventListener('click',async()=>{
+      if(busy)return;
+      try{
+        if(payload?.id)await clearPending();
+        host.remove();
+      }catch{panel.append(make('p','Не удалось отменить перенос. Обновите страницу.','error'));}
+    });close.disabled=busy;
     panel.append(close,make('h2','Продукты из планировщика'));
+    panel.append(make('small','Расширение '+chrome.runtime.getManifest().version+' · ','muted'));
     const hide=make('button','Свернуть панель');hide.addEventListener('click',()=>{panel.hidden=true;resume.hidden=false;});panel.append(hide);
   };
   const send=message=>chrome.runtime.sendMessage(message);
+  const clearPending=async()=>{
+    const result=await send({command:'pending',clear:true,id:payload.id});
+    if(result?.error)throw Error(result.error);
+  };
   const check=async()=>{
     if(busy)return;busy=true;heading();panel.append(make('p','Проверяем товары и текущую корзину Магнита…'));
     try{
       const result=await send({command:'prepare',payload});
       if(!result?.ok)throw Error(result?.error||'Страница не ответила. Обновите её и повторите.');
       prepared=result;busy=false;review();
-    }catch(error){busy=false;heading();panel.append(make('p',error.message,'error'),make('p','Войдите в Магнит и выберите адрес доставки. Эта панель сохранит список при переходе между страницами.','muted'));button('Проверить товары',check,true);}
+    }catch(error){busy=false;heading();panel.append(make('p',error.message,'error'),make('p','Список сохранён на сутки. После выбора адреса можно вернуться в корзину и повторить проверку.','muted'));button('Проверить товары',check,true);}
   };
   const review=()=>{
     heading();
     panel.append(make('p',`Ваш список: ${payload.city}. Магазин доставки: ${prepared.storeAddress||prepared.storeCode}.`,'muted'));
     if(prepared.storeCode!==payload.storeCode)panel.append(make('p','Для адреса доставки выбран другой магазин. Ниже — проверенные цены и наличие именно в нём.','muted'));
-    let total=0;let blocked=0;
-    for(const row of prepared.rows){
+    const skipped=prepared.rows.filter(row=>row.error);
+    const available=prepared.rows.filter(row=>!row.error);
+    const total=available.reduce((sum,row)=>sum+row.total,0);
+    panel.append(make('p',`Доступно ${available.length} из ${prepared.rows.length} · ${money(total)} без доставки`,'summary'));
+    if(skipped.length)panel.append(make('p',`Не пройдут в корзину — ${skipped.length}. Причины указаны ниже. Можно перенести только доступные товары.`,'error'));
+    panel.append(make('p','Учтём уже добавленное количество. Другие товары останутся в корзине. Оформление и оплата — в Магните.','muted'));
+    if(available.length)button(skipped.length?`Добавить только доступные (${available.length} из ${prepared.rows.length})`:'Добавить весь список в корзину',()=>commit(skipped.length>0),true);
+    button('Проверить заново',check);
+    for(const row of [...skipped,...available]){
       const line=make('div',row.name,'row');
-      if(row.error){blocked++;line.append(make('p',row.error,'error'));}
+      if(row.error){line.append(make('p',row.error,'error'));}
       else{
-        total+=row.total;
         line.append(make('small',`${row.target.toLocaleString('ru-RU')} ${row.kind==='weight'?'г':'уп.'} в корзине · ${money(row.total)}`));
         if(row.existing)line.append(make('small',`Уже в корзине: ${row.existing} ${row.kind==='weight'?'г':'уп.'}`));
         const source=payload.items.filter(i=>i.sku===row.sku).reduce((s,i)=>s+i.quantity,0);
@@ -50,37 +67,49 @@
       }
       panel.append(line);
     }
-    panel.append(make('p',`Проверенные позиции: ${money(total)}, без доставки`,'summary'));
-    panel.append(make('p','Другие товары сохранятся. Для выбранных позиций установим количество не меньше указанного; повторный перенос не удвоит список. Оформление и оплата — в Магните.','muted'));
-    if(blocked)panel.append(make('p',`${blocked} позиций недоступны. Исправьте их в планировщике: неполный список автоматически не переносится.`,'error'));
-    else button('Добавить весь список в корзину',commit,true);
-    button('Проверить заново',check);
   };
-  const commit=async()=>{
+  const commit=async onlyAvailable=>{
     if(busy)return;busy=true;heading();panel.append(make('p','Переносим товары и проверяем результат. Не меняйте адрес доставки…'));
     try{
-      const result=await send({command:'commit',payload,prepared});
+      const result=await send({command:'commit',payload,prepared:{...prepared,onlyAvailable}});
       if(!result?.ok||!result.complete)throw Error(result?.error||'Результат не подтверждён. Проверьте корзину.');
-      await send({command:'pending',clear:true});busy=false;heading();
-      panel.append(make('p',`Готово: ${result.count} позиций подтверждены в корзине Магнита.`,'good'));
+      busy=false;heading();
+      panel.append(make('p',`В корзине Магнита подтверждено позиций — ${result.count}.`,'good'));
       button('Обновить корзину Магнита',()=>location.reload(),true);
+      if(result.skipped){
+        panel.append(make('p',`Пропущено позиций — ${result.skipped}. Они остались в планировщике.`,'error'));
+        for(const row of prepared.rows.filter(row=>row.error))panel.append(make('div',row.name+' — '+row.error,'row'));
+      }
+      try{await clearPending();}catch{panel.append(make('p','Не удалось удалить сохранённый список. Повторно добавлять товары не нужно.','muted'));}
     }catch(error){busy=false;heading();panel.append(make('p',error.message,'error'));button('Проверить товары заново',check,true);}
   };
   const start=async()=>{
     const prefix='#meal-planner=';
-    if(location.hash.startsWith(prefix)){
-      try{
+    const fromLink=location.hash.startsWith(prefix);
+    if(!fromLink && !/^\/ecom\/carts?\/?$/.test(location.pathname))return;
+    payload=null;prepared=null;
+    try{
+      if(fromLink){
         const encoded=location.hash.slice(prefix.length);
         if(encoded.length>150000)throw Error('Список слишком большой');
         const bytes=Uint8Array.from(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
         payload=JSON.parse(new TextDecoder().decode(bytes));
-        if(payload.version!==1||!Array.isArray(payload.items)||payload.items.length>150)throw Error('Неверный формат списка');
-        await send({command:'pending',payload});
+        if(payload?.version!==1||!Array.isArray(payload.items)||payload.items.length>150)throw Error('Неверный формат списка');
+        const saved=await send({command:'pending',payload});
+        if(saved?.error)throw Error(saved.error);
         history.replaceState(history.state,'',location.pathname+location.search);
-      }catch{payload=null;}
-    }else payload=(await send({command:'pending'})).pendingMealPlanner;
-    if(!payload||Date.now()-payload.createdAt>86400000)return;
-    document.documentElement.append(host);await check();
+      }else{
+        const saved=await send({command:'pending'});
+        if(saved?.error)throw Error(saved.error);
+        payload=saved?.pendingMealPlanner;
+      }
+      if(!payload)return;
+      document.documentElement.append(host);await check();
+    }catch(error){
+      payload=null;
+      document.documentElement.append(host);heading();
+      panel.append(make('p','Не удалось открыть список. Снова нажмите «Перенести» в планировщике.','error'),make('p',error.message,'muted'));
+    }
   };
   window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#meal-planner=')&&!busy)void start();});
   void start();

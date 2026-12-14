@@ -9,19 +9,33 @@ export async function magnitBridge(command, payload, prepared) {
     }
     const desired = new Map();
     for (const item of payload.items) {
-      if (!/^\d{1,20}$/.test(item.sku) || !['pack', 'weight'].includes(item.kind) ||
+      if (typeof item?.sku !== 'string' || !/^\d{1,20}$/.test(item.sku) || !['pack', 'weight'].includes(item.kind) ||
           !Number.isFinite(item.quantity) || item.quantity <= 0 || item.quantity > (item.kind === 'weight' ? 100000 : 1000) ||
           (item.kind === 'pack' && !Number.isInteger(item.quantity))) throw Error('В списке есть некорректное количество товара.');
       const old = desired.get(item.sku);
       if (old && old.kind !== item.kind) throw Error('Один товар указан в несовместимых единицах.');
       desired.set(item.sku, { ...item, name: String(item.name ?? '').slice(0,200), quantity: item.quantity + (old?.quantity ?? 0) });
     }
-    const app = window.useNuxtApp?.();
-    if (typeof app?.$omniWebTransport !== 'function') throw Error('Страница Магнита ещё загружается или изменилась. Обновите страницу и повторите проверку.');
-    const request = (path, options = {}) => app.$omniWebTransport(path, {
-      ...options, permissions: { jwt: true }, retry: 0, timeout: 18000,
-    });
+    let app;
+    const request = async (path, options) => {
+      try {
+        return await app.$omniWebTransport(path, {
+          ...options, permissions: { jwt: true }, retry: 0, timeout: 18000,
+        });
+      } catch (error) {
+        const status = Number(error?.response?.status ?? error?.statusCode ?? error?.status);
+        const operation = options.method === 'PUT' ? 'Добавление товаров' :
+          path === '/v1/carts' ? 'Чтение корзины' : 'Проверка товара';
+        const detail = status === 401 ? 'Войдите в аккаунт Магнита и повторите проверку.' :
+          status === 403 ? 'Магнит отклонил запрос. Проверьте доступ на сайте.' :
+          status === 429 ? 'Слишком много запросов. Повторите проверку позже.' :
+          status === 404 && path.startsWith('/v2/goods/') ? 'Товар не найден в магазине доставки.' :
+          'Нет подтверждения от Магнита. Повторите проверку.';
+        throw Error(operation + (status ? ' (HTTP ' + status + ')' : '') + '. ' + detail);
+      }
+    };
     const context = () => {
+      if (typeof app?.$omniWebTransport !== 'function') throw Error('Страница Магнита ещё загружается или изменилась. Обновите страницу и повторите проверку.');
       const state = app.payload?.state ?? {};
       // Nuxt useState prefixes application keys with "$s".
       const read = key => state['$s' + key] ?? state[key];
@@ -43,15 +57,56 @@ export async function magnitBridge(command, payload, prepared) {
       const key = JSON.stringify([code,type,catalogType,service,deliveryType,addressId]);
       return {code,type,catalogType,service,deliveryType,addressId,key,address:String(store?.address ?? '')};
     };
-    const ctx = context();
+    // The address and the store are hydrated independently after navigation.
+    let ctx;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        app = window.useNuxtApp?.();
+        ctx = context();
+        break;
+      } catch (error) {
+        if (command !== 'prepare' || attempt >= 24) throw error;
+        await new Promise(resolve => setTimeout(resolve, 250));
+      }
+    }
     const query = { service:ctx.service, storeCode:ctx.code };
     const headers = {'x-service':ctx.service,'x-store-code':ctx.code,'x-delivery-type':'delivery',...(ctx.addressId?{'x-address-id':ctx.addressId}:{})};
-    const carts = (await request('/v1/carts/lite',{method:'GET',headers})).carts;
-    if (!Array.isArray(carts)) throw Error('Войдите в аккаунт Магнита и повторите проверку.');
-    const matching = carts.filter(cart => cart.service === ctx.service && String(cart.storeCode) === ctx.code && cart.deliveryType === 'delivery' && (!ctx.addressId || !cart.addressId || cart.addressId === ctx.addressId));
-    if (matching.length > 1) throw Error('Найдены несколько корзин для этого магазина. Выберите нужную на сайте Магнита.');
-    const cart = matching[0];
-    const currentQuantity = sku => Number(cart?.items?.find(i=>String(i.goodId)===sku)?.qnty ?? 0);
+    // Magnit's multiCart reads all carts at /v1/carts. The /lite GET
+    // describes an individual cart and cannot establish that a cart is empty.
+    const readCart = async () => {
+      const response = await request('/v1/carts', {method:'GET'});
+      const carts = response?.carts;
+      if (!Array.isArray(carts) || response.error || carts.some(c => !c?.service)) {
+        throw Error('Магнит не вернул список корзин при чтении /v1/carts. Обновите страницу и повторите проверку.');
+      }
+      const sameService = carts.filter(c => c.service === ctx.service);
+      const candidates = sameService.filter(c =>
+        (!c.storeCode || String(c.storeCode) === ctx.code) && (!c.deliveryType || c.deliveryType === 'delivery'));
+      const exact = candidates.filter(c => c.storeCode && c.deliveryType);
+      if (exact.length > 1 || (!exact.length && candidates.length && sameService.length > 1)) {
+        throw Error('Нельзя определить корзину для этого магазина. Выберите нужную на сайте Магнита.');
+      }
+      const cart = exact[0] ?? candidates[0];
+      const quantities = new Map();
+      if (!cart) return quantities;
+      if (cart.addressId && String(cart.addressId) !== String(ctx.addressId)) {
+        throw Error('Адрес корзины отличается от выбранного. Проверьте адрес доставки в Магните.');
+      }
+      if (!Array.isArray(cart.items) || (!cart.items.length && cart.totalGoodsCount > 0)) {
+        throw Error('Магнит не вернул состав выбранной корзины. Повторите проверку.');
+      }
+      for (const item of cart.items) {
+        const sku = String(item?.goodId);
+        if (!/^\d+$/.test(sku) || quantities.has(sku) || item.qnty == null || item.qnty === '' ||
+            !Number.isFinite(Number(item.qnty)) || Number(item.qnty) < 0) {
+          throw Error('Не удалось определить количество товара в корзине. Проверьте её в Магните.');
+        }
+        quantities.set(sku, Number(item.qnty));
+      }
+      return quantities;
+    };
+    const cart = await readCart();
+    const currentQuantity = sku => cart.get(sku) ?? 0;
     if (command === 'prepare') {
       const rows = [];
       const entries = [...desired.values()];
@@ -61,7 +116,7 @@ export async function magnitBridge(command, payload, prepared) {
           const item = entries[cursor++];
           try {
             const detail = await request(`/v2/goods/${item.sku}/stores/${ctx.code}`, {method:'GET',query:{storetype:ctx.type,catalogtype:ctx.catalogType},headers});
-            if(String(detail.id)!==item.sku || detail.storeCode && String(detail.storeCode)!==ctx.code) throw Error('Магазин не подтвердил этот товар');
+            if(String(detail?.id)!==item.sku || detail.storeCode && String(detail.storeCode)!==ctx.code) throw Error('Магазин не подтвердил этот товар');
             if(detail.isForAdults || detail.isBiometryRequired || detail.pickupOnly) throw Error('Товар недоступен для обычной доставки');
             if(detail.isMissing || !(Number(detail.quantity)>0)) throw Error('Нет в наличии в магазине доставки');
             const weighted = detail.weighted?.isWeighted === true;
@@ -76,8 +131,7 @@ export async function magnitBridge(command, payload, prepared) {
             if(!Number.isFinite(price) || price<=0) throw Error('Цена не подтверждена магазином доставки');
             rows.push({sku:item.sku,name:String(detail.name ?? item.name),kind:item.kind,quantity,target,existing,step,price,total:Math.round((weighted?target/1000:target)*price*100)/100});
           } catch(error) {
-            const status=error?.response?.status ?? error?.statusCode;
-            rows.push({sku:item.sku,name:item.name,error:status===401?'Войдите в аккаунт Магнита':status===403?'Магнит не разрешил доступ к товару':error?.message || 'Не удалось проверить товар'});
+            rows.push({sku:item.sku,name:item.name,error:error?.message || 'Не удалось проверить товар'});
           }
         }
       }));
@@ -85,26 +139,34 @@ export async function magnitBridge(command, payload, prepared) {
       rows.sort((a,b)=>entries.findIndex(i=>i.sku===a.sku)-entries.findIndex(i=>i.sku===b.sku));
       return {ok:true,id:payload.id,context:ctx.key,storeCode:ctx.code,storeAddress:ctx.address,checkedAt:Date.now(),rows};
     }
-    if(prepared?.id!==payload.id || prepared.context!==ctx.key || !Number.isFinite(prepared.checkedAt) || Date.now()-prepared.checkedAt>120000) throw Error('Адрес, магазин или цены изменились. Проверьте товары ещё раз.');
-    if(!Array.isArray(prepared.rows) || prepared.rows.length!==desired.size || prepared.rows.some(row=>row.error || !desired.has(row.sku))) throw Error('Не все товары доступны. Исправьте список в планировщике и повторите перенос.');
+    if(prepared?.id!==payload.id || prepared.context!==ctx.key || !Number.isFinite(prepared.checkedAt) || prepared.checkedAt>Date.now() || Date.now()-prepared.checkedAt>120000) throw Error('Адрес, магазин или цены изменились. Проверьте товары ещё раз.');
+    if(!Array.isArray(prepared.rows) || prepared.rows.length!==desired.size || prepared.rows.some(row=>!desired.has(row?.sku))) throw Error('Список изменился. Проверьте товары заново.');
     if(new Set(prepared.rows.map(row=>row.sku)).size!==desired.size)throw Error('Повторяющиеся строки проверки. Проверьте товары заново.');
-    for(const row of prepared.rows) {
+    const available = prepared.rows.filter(row => !row.error);
+    if (!available.length || (available.length !== desired.size && prepared.onlyAvailable !== true)) {
+      throw Error('Не все товары доступны. Подтвердите перенос доступных позиций или проверьте список заново.');
+    }
+    for(const row of available) {
       const item=desired.get(row.sku);
-      if(row.kind!==item.kind || !Number.isFinite(row.target) || !Number.isFinite(row.step) || row.step<=0 || row.target<item.quantity || row.target>Math.max(item.kind==='weight'?100000:1000,row.existing) || !Number.isFinite(row.existing))throw Error('Некорректное количество. Повторите проверку товаров.');
+      const rounded = Math.round(Math.ceil((item.quantity-1e-8)/row.step)*row.step*1000)/1000;
+      if(row.kind!==item.kind || !Number.isFinite(row.target) || !Number.isFinite(row.step) || row.step<=0 ||
+         (item.kind==='pack' && row.step!==1) || row.target!==Math.max(rounded,row.existing) ||
+         row.target>Math.max(item.kind==='weight'?100000:1000,row.existing) || !Number.isFinite(row.existing))throw Error('Некорректное количество. Повторите проверку товаров.');
       if(currentQuantity(row.sku)!==row.existing)throw Error('Корзина изменилась после проверки. Проверьте товары ещё раз, чтобы сохранить ваши изменения.');
     }
-    const changes=prepared.rows.filter(row=>row.target>row.existing).map(row=>({goodId:row.sku,qnty:row.target,operationType:'increase',createdFromScreen:'meal_planner',increment:{unit:row.kind==='weight'?'weight':'apiece',value:row.step}}));
+    const changes=available.filter(row=>row.target>row.existing).map(row=>({goodId:row.sku,qnty:row.target,operationType:'increase',increment:{unit:row.kind==='weight'?'weight':'apiece',value:row.step}}));
     if(context().key!==ctx.key)throw Error('Адрес или магазин изменился. Повторите проверку.');
-    if(changes.length)await request('/v2/carts/lite',{method:'PUT',query,headers,body:{items:changes}});
+    if(changes.length)await request('/v2/carts/lite',{method:'PUT',query,headers:{'x-delivery-type':ctx.deliveryType},body:{items:changes}});
     // A successful HTTP response alone is not proof of a complete transfer.
-    const confirmed=(await request('/v1/carts/lite',{method:'GET',headers})).carts ?? [];
+    const confirmed=await readCart();
     if(context().key!==ctx.key)throw Error('Магазин или адрес изменился. Откройте корзину Магнита и проверьте добавленные товары.');
-    const confirmedCarts=confirmed.filter(c=>c.service===ctx.service && String(c.storeCode)===ctx.code && c.deliveryType==='delivery' && (!ctx.addressId||!c.addressId||c.addressId===ctx.addressId));
-    const verified=confirmedCarts.length===1 && prepared.rows.every(row=>Number(confirmedCarts[0].items?.find(i=>String(i.goodId)===row.sku)?.qnty ?? 0)>=row.target);
-    if(!verified)throw Error('Не удалось подтвердить все количества после переноса. Проверьте корзину Магнита и повторите проверку; уже добавленные товары не будут удваиваться.');
-    return {ok:true,complete:true,count:prepared.rows.length};
+    const expected = new Map(cart);
+    for(const row of available)expected.set(row.sku,row.target);
+    if([...expected].some(([sku,quantity])=>(confirmed.get(sku)??0)!==quantity)) {
+      throw Error('Не удалось подтвердить все количества после переноса. Проверьте корзину Магнита и повторите проверку.');
+    }
+    return {ok:true,complete:true,count:available.length,skipped:desired.size-available.length};
   } catch(error) {
-    const status=error?.response?.status ?? error?.statusCode;
-    return {ok:false,error:status===401?'Войдите в аккаунт Магнита и повторите проверку.':status===403?'Магнит отклонил запрос. Проверьте вход и адрес доставки.':error?.message || 'Не удалось перенести список. Повторите проверку.'};
+    return {ok:false,error:error?.message || 'Не удалось перенести список. Повторите проверку.'};
   }
 }

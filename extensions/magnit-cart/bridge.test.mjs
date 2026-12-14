@@ -8,8 +8,9 @@ beforeEach(()=>{
   carts=[{id:'cart',service:'dostavka',storeCode:'997309',deliveryType:'delivery',addressId:'address',items:[{goodId:'111',qnty:1},{goodId:'999',qnty:3}]}];
   details={111:{id:'111',storeCode:'997309',name:'Молоко',quantity:20,price:9999,weighted:{isWeighted:false}},222:{id:'222',storeCode:'997309',name:'Фарш',quantity:7000,weighted:{isWeighted:true,step:600,unitPrice:35999}}};
   request=vi.fn(async(path,options)=>{
-    if(path==='/v1/carts/lite')return structuredClone({carts});
+    if(path==='/v1/carts' && options.method==='GET')return structuredClone({carts});
     if(path==='/v2/carts/lite'){
+      if(!carts.length)carts.push({...options.query,deliveryType:'delivery',addressId:address.id,items:[]});
       for(const row of options.body.items){const existing=carts[0].items.find(i=>i.goodId===row.goodId);if(existing)existing.qnty=row.qnty;else carts[0].items.push({goodId:row.goodId,qnty:row.qnty});}
       return structuredClone({carts});
     }
@@ -23,6 +24,89 @@ afterEach(()=>vi.unstubAllGlobals());
 const writes=()=>request.mock.calls.filter(([path,options])=>options?.method==='PUT');
 
 describe('перенос корзины в сессии Магнита',()=>{
+  it('читает общий список корзин, создаёт первую и подтверждает добавление чтением',async()=>{
+    carts=[];
+    const preview=await magnitBridge('prepare',payload);
+    expect(preview.rows.map(row=>row.existing)).toEqual([0,0]);
+    expect(await magnitBridge('commit',payload,preview)).toMatchObject({ok:true,count:2,skipped:0});
+    expect(request.mock.calls.filter(([path])=>path.includes('/carts')).map(([path,options])=>options.method+' '+path))
+      .toEqual(['GET /v1/carts','GET /v1/carts','PUT /v2/carts/lite','GET /v1/carts']);
+    expect(writes()[0][1].query).toEqual({service:'dostavka',storeCode:'997309'});
+  });
+  it('дожидается адреса перед первым запросом',async()=>{
+    vi.useFakeTimers();
+    try {
+      address=null;
+      const preview=magnitBridge('prepare',payload);
+      await vi.advanceTimersByTimeAsync(800);
+      expect(request).not.toHaveBeenCalled();
+      address={id:'address'};
+      await vi.advanceTimersByTimeAsync(300);
+      expect((await preview).ok).toBe(true);
+    } finally {vi.useRealTimers();}
+  });
+  it.each([401,403,429,503])('различает HTTP %s и скрывает внутренние детали запроса',async status=>{
+    request.mockRejectedValueOnce({response:{status},message:'private details'});
+    const result=await magnitBridge('prepare',payload);
+    expect(result.ok).toBe(false);
+    expect(result.error).toContain('HTTP '+status);
+    expect(result.error.includes('Войдите')).toBe(status===401);
+    expect(result.error).not.toContain('private details');
+    expect(writes()).toHaveLength(0);
+  });
+  it('не принимает неожиданный ответ за пустую корзину или выход из аккаунта',async()=>{
+    for (const body of [null,{}, {items:[]},{carts:null},{carts:[],error:'broken'}]) {
+      request.mockResolvedValueOnce(body);
+      const result=await magnitBridge('prepare',payload);
+      expect(result.ok).toBe(false);
+      expect(result.error).toContain('/v1/carts');
+      expect(result.error).not.toContain('Войдите');
+    }
+    expect(writes()).toHaveLength(0);
+  });
+  it('не меняет корзину другого адреса или с неоднозначным составом',async()=>{
+    const preview=await magnitBridge('prepare',payload);
+    carts[0].addressId='elsewhere';
+    expect((await magnitBridge('commit',payload,preview)).ok).toBe(false);
+    carts[0].addressId='address';
+    carts.push(structuredClone(carts[0]));
+    expect((await magnitBridge('commit',payload,preview)).ok).toBe(false);
+    carts.pop();
+    carts[0].items.push({goodId:'111',qnty:5});
+    expect((await magnitBridge('commit',payload,preview)).ok).toBe(false);
+    expect(writes()).toHaveLength(0);
+  });
+  it('использует магазин доставки при несовпадении с магазином планировщика',async()=>{
+    state.$scurrentStore.externalId.storeCode='730185';
+    details[111].storeCode='730185';
+    const preview=await magnitBridge('prepare',payload);
+    expect(preview.rows[0]).toMatchObject({sku:'111',existing:0});
+    expect(preview.rows[1].error).toBeTruthy();
+    expect(request.mock.calls[1][0]).toBe('/v2/goods/111/stores/730185');
+    expect(writes()).toHaveLength(0);
+  });
+  it('по отдельному подтверждению отправляет только доступные товары',async()=>{
+    details[222].quantity=0;
+    const preview=await magnitBridge('prepare',payload);
+    expect((await magnitBridge('commit',payload,preview)).ok).toBe(false);
+    expect(writes()).toHaveLength(0);
+    const result=await magnitBridge('commit',payload,{...preview,onlyAvailable:true});
+    expect(result).toMatchObject({ok:true,count:1,skipped:1});
+    expect(writes()[0][1].body.items.map(row=>row.goodId)).toEqual(['111']);
+    details[111].quantity=0;
+    const none=await magnitBridge('prepare',payload);
+    expect((await magnitBridge('commit',payload,{...none,onlyAvailable:true})).ok).toBe(false);
+    expect(writes()).toHaveLength(1);
+  });
+  it('замечает лишнее количество или исчезновение постороннего товара после записи',async()=>{
+    const preview=await magnitBridge('prepare',payload);
+    for (const bad of [[{goodId:'111',qnty:2},{goodId:'222',qnty:600}],
+        [{goodId:'111',qnty:4},{goodId:'222',qnty:600},{goodId:'999',qnty:3}]]) {
+      request.mockResolvedValueOnce(structuredClone({carts})).mockResolvedValueOnce({})
+        .mockResolvedValueOnce({carts:[{...carts[0],items:bad}]});
+      expect((await magnitBridge('commit',payload,preview)).ok).toBe(false);
+    }
+  });
   it.each(['express','dostavka'])('распознаёт каталог доставки %s и проверяет товары в нём',async service=>{
     state.$srequestShopType=service;state.$scurrentServiceType=service;
     carts[0].service=service;
@@ -64,14 +148,20 @@ describe('перенос корзины в сессии Магнита',()=>{
   });
   it('не сообщает успех только по HTTP 200 без фактических количеств',async()=>{
     const preview=await magnitBridge('prepare',payload);
-    request.mockImplementation(async(path,options)=>path==='/v1/carts/lite'?structuredClone({carts}):{carts:[]});
+    request.mockImplementation(async(path,options)=>path==='/v1/carts'?structuredClone({carts}):{carts:[]});
     const result=await magnitBridge('commit',payload,preview);
     expect(result.ok).toBe(false);expect(result.error).toContain('подтвердить');
   });
   it('просроченная проверка и самовывоз не отправляют запрос записи',async()=>{
     const preview=await magnitBridge('prepare',payload);preview.checkedAt=Date.now()-121000;
     expect((await magnitBridge('commit',payload,preview)).ok).toBe(false);
-    state.$scurrentStoreDeliveryType='pickup';expect((await magnitBridge('prepare',payload)).ok).toBe(false);
+    state.$scurrentStoreDeliveryType='pickup';
+    vi.useFakeTimers();
+    try {
+      const check=magnitBridge('prepare',payload);
+      await vi.advanceTimersByTimeAsync(6100);
+      expect((await check).ok).toBe(false);
+    } finally {vi.useRealTimers();}
     expect(writes()).toHaveLength(0);
   });
 });
