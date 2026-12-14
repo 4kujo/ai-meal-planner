@@ -14,7 +14,7 @@ export interface MagnitTransfer {
 // quantity goes to the extension, which verifies stock and price for delivery.
 export function transferQuantity(item: ShoppingItem, city: string, storeCode?: string) {
   const p=item.selectedProduct;
-  if(!isSelectedProduct(p,city,storeCode) || !/^\d{1,20}$/.test(p.sku))return null;
+  if(!isSelectedProduct(p,city,storeCode,item.name) || !/^\d{1,20}$/.test(p.sku))return null;
   const math=purchaseForProduct(p,item);
   if(!math)return null;
   const amount=p.kind==='weight'?math.neededInPackUnits:math.neededInPackUnits/p.packSize;

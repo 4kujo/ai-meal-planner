@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import { Heart, Search } from 'lucide-react';
-import { RECIPES, cuisineLabel } from '../lib/recipesData';
+import { RECIPES, NEW_RECIPE_IDS, cuisineLabel } from '../lib/recipesData';
 import type { CuisineId } from '../lib/types';
 import { CUISINES } from '../lib/types';
 import { Chip, EmptyState, SectionHeader, Select, TextInput } from '../components/ui';
 import { RecipeCard } from '../components/RecipeCard';
 import { useAppStore } from '../lib/store';
-import { cls } from '../lib/format';
+import { cls, normalizeName } from '../lib/format';
 
 type SortMode = 'relevance' | 'time' | 'kcal' | 'price';
 
@@ -25,6 +25,7 @@ export function RecipesPage() {
   const [cuisine, setCuisine] = useState<CuisineId | 'all'>('all');
   const [diet, setDiet] = useState<string | null>(null);
   const [onlyFavs, setOnlyFavs] = useState(false);
+  const [onlyNew, setOnlyNew] = useState(false);
   const [sort, setSort] = useState<SortMode>('relevance');
   const favorites = useAppStore((s) => s.preferences.favorites);
 
@@ -37,9 +38,10 @@ export function RecipesPage() {
       if (diet === 'lactoseFree' && !r.dietFlags.lactoseFree) return false;
       if (diet === 'healthy' && !r.healthy) return false;
       if (onlyFavs && !favorites.includes(r.id)) return false;
+      if (onlyNew && !NEW_RECIPE_IDS.has(r.id)) return false;
       if (query) {
-        const q = query.trim().toLowerCase();
-        const hay = [r.title, r.description, ...r.tags].join(' ').toLowerCase();
+        const q = normalizeName(query);
+        const hay = normalizeName([r.title, r.description, ...r.tags, ...r.ingredients.map(i=>i.name)].join(' '));
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -58,7 +60,7 @@ export function RecipesPage() {
         break;
     }
     return list;
-  }, [cuisine, diet, onlyFavs, query, sort, favorites]);
+  }, [cuisine, diet, onlyFavs, onlyNew, query, sort, favorites]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -80,7 +82,7 @@ export function RecipesPage() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Search size={16} className="absolute top-1/2 left-4 -translate-y-1/2 text-ink-300" />
-            <TextInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Поиск по названию, тегам и описанию…" className="pl-11" />
+            <TextInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Поиск по блюду или ингредиенту…" className="pl-11" />
           </div>
           <Select value={sort} onChange={(e) => setSort(e.target.value as SortMode)} className="sm:w-56">
             <option value="relevance">Сначала популярные</option>
@@ -100,6 +102,7 @@ export function RecipesPage() {
           ))}
         </div>
         <div className="flex flex-wrap gap-2">
+          <Chip active={onlyNew} onClick={() => setOnlyNew(v=>!v)}>Новые ({NEW_RECIPE_IDS.size})</Chip>
           {DIET_FILTERS.map((d) => (
             <Chip key={d.id} active={diet === d.id} onClick={() => setDiet(diet === d.id ? null : d.id)}>
               {d.label}
@@ -113,7 +116,7 @@ export function RecipesPage() {
       ) : (
         <>
           <p className="mb-4 text-sm font-bold text-ink-400">
-            Найдено: {filtered.length} {filtered.length === 1 ? 'рецепт' : filtered.length < 5 ? 'рецепта' : 'рецептов'}
+            Найдено рецептов — {filtered.length}
             {cuisine !== 'all' && ` · ${cuisineLabel(cuisine)}`}
           </p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

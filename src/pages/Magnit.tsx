@@ -4,6 +4,7 @@ import { Check, ExternalLink, MapPin, RefreshCw, ShoppingBasket, Star } from 'lu
 import { useAppStore } from '../lib/store';
 import { fetchProducts, fetchStores, isCurrentProduct, isSelectedProduct, purchaseForProduct, type MagnitStore, type ProductResult } from '../lib/magnit';
 import { fmtMoney } from '../lib/format';
+import { matchesIngredient } from '../lib/productMatch.mjs';
 import { Button, Card, EmptyState, Field, Select, TextInput } from '../components/ui';
 
 export function StoresPage() {
@@ -71,7 +72,7 @@ export function StoresPage() {
   };
   const totals=useMemo(()=>{
     let total=0;let known=0;
-    for(const item of items)if(isCurrentProduct(item.selectedProduct,profile.city,storeCode)){
+    for(const item of items)if(isCurrentProduct(item.selectedProduct,profile.city,storeCode,item.name)){
       const math=purchaseForProduct(item.selectedProduct!,item);if(math){total+=math.totalCost;known++;}
     }
     return {total,known};
@@ -90,10 +91,12 @@ export function StoresPage() {
       <div className="mb-4"><TextInput aria-label="Поиск по списку покупок" value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Найти продукт в списке…" /></div>
       <div className="space-y-5">{items.filter(i=>i.name.toLowerCase().replace(/ё/g,'е').includes(filter.toLowerCase().replace(/ё/g,'е'))).map(item=>{
         const result=results[item.id];const pending=loading.includes(item.id);
-        const selected=isSelectedProduct(item.selectedProduct,profile.city,storeCode)?item.selectedProduct:undefined;
+        const selected=isSelectedProduct(item.selectedProduct,profile.city,storeCode,item.name)?item.selectedProduct:undefined;
         const products=result?.products ?? (selected?[selected]:[]);
         return <Card key={item.id} className="overflow-hidden"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-900/5 p-4"><div><h2 className="font-display text-xl font-semibold">{item.name}</h2><p className="text-xs text-ink-500">Нужно {item.quantity.toLocaleString('ru-RU')} {item.unit}</p></div><Button size="sm" variant="outline" disabled={!activeStore||pending} onClick={()=>void load(item.id)}>{pending?'Загружаем…':products.length?'Обновить варианты':'Подобрать марки'}</Button></div>
           {errors[item.id]&&<p role="alert" className="p-4 text-sm text-red-600">{errors[item.id]}</p>}
+          {item.selectedProduct&&!matchesIngredient(item.name,item.selectedProduct.name)&&
+            <p className="bg-amber-50 px-4 py-3 text-sm text-amber-900">Прежний товар «{item.selectedProduct.name}» не подходит для этого ингредиента. Мы исключили его из переноса. Нажмите «Подобрать марки», чтобы проверить другие варианты.</p>}
           {products.length>0?<div className="grid gap-3 p-4 md:grid-cols-3">{products.map((p,index)=>{
             const math=purchaseForProduct(p,item);const picked=selected?.sku===p.sku;
             const fresh=isCurrentProduct(p,profile.city,storeCode);

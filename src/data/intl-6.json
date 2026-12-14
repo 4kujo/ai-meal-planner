@@ -1,0 +1,2631 @@
+[
+  {
+    "id": "intl-093",
+    "title": "Шакшука с болгарским перцем",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Яйца в густом томатном соусе с луком и сладким перцем.",
+    "image": "https://www.themealdb.com/images/media/meals/g373701551450225.jpg",
+    "timeMinutes": 25,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "breakfast"
+    ],
+    "tags": [
+      "сковорода",
+      "яйца",
+      "быстро"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "яйца",
+        "quantity": 4,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "помидоры",
+        "quantity": 400,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "перец болгарский",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 70,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 12,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "паприка",
+        "quantity": 2,
+        "unit": "г",
+        "category": "spices"
+      },
+      {
+        "name": "петрушка",
+        "quantity": 8,
+        "unit": "г",
+        "category": "spices",
+        "role": "optional"
+      }
+    ],
+    "steps": [
+      "Нарежьте лук и перец кубиками. Разогрейте масло в широкой сковороде и обжарьте овощи 5 минут.",
+      "Добавьте паприку и нарезанные помидоры. Тушите 10 минут, пока соус не загустеет.",
+      "Сделайте четыре углубления, разбейте в них яйца и готовьте под крышкой до готовности белков и желтков. По желанию добавьте петрушку."
+    ]
+  },
+  {
+    "id": "intl-094",
+    "title": "Испанская тортилья с картофелем",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Плотный картофельный омлет, который удобно нарезать дольками.",
+    "image": "https://www.themealdb.com/images/media/meals/quuxsx1511476154.jpg",
+    "timeMinutes": 35,
+    "difficulty": 2,
+    "servings": 2,
+    "mealSlots": [
+      "breakfast"
+    ],
+    "tags": [
+      "омлет",
+      "сковорода",
+      "испания"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "картофель",
+        "quantity": 360,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "яйца",
+        "quantity": 4,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 18,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 2,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Тонко нарежьте картофель и лук, посолите и перемешайте с маслом.",
+      "Томите овощи под крышкой 15–18 минут до мягкости, периодически помешивая.",
+      "Взбейте яйца, соедините с овощами и выложите в небольшую сковороду. Готовьте на слабом огне под крышкой до плотной середины."
+    ]
+  },
+  {
+    "id": "intl-095",
+    "title": "Овсяные оладьи на кефире",
+    "cuisines": [
+      "russian"
+    ],
+    "description": "Мягкие оладьи из перемолотых хлопьев с ложкой натурального йогурта.",
+    "image": "https://www.themealdb.com/images/media/meals/c400ok1764439058.jpg",
+    "timeMinutes": 25,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "breakfast"
+    ],
+    "tags": [
+      "овсянка",
+      "оладьи",
+      "кефир"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "овсяные хлопья",
+        "quantity": 120,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "кефир",
+        "quantity": 160,
+        "unit": "мл",
+        "category": "dairy"
+      },
+      {
+        "name": "яйца",
+        "quantity": 1,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "разрыхлитель",
+        "quantity": 4,
+        "unit": "г",
+        "category": "other"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 8,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "йогурт натуральный",
+        "quantity": 60,
+        "unit": "г",
+        "category": "dairy",
+        "role": "optional"
+      }
+    ],
+    "steps": [
+      "Измельчите хлопья в блендере. Венчиком смешайте яйцо с кефиром.",
+      "Всыпьте овсяную муку и разрыхлитель, размешайте тесто и дайте ему загустеть 7 минут.",
+      "Смажьте сковороду маслом. Выложите тесто ложкой и обжаривайте оладьи по 2–3 минуты с каждой стороны. Подайте с йогуртом по желанию."
+    ]
+  },
+  {
+    "id": "intl-096",
+    "title": "Каталонские тосты с помидорами",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Хрустящий хлеб с тёртыми томатами, чесноком и оливковым маслом.",
+    "image": "https://www.themealdb.com/images/media/meals/lz9rw91779733434.jpg",
+    "timeMinutes": 10,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "breakfast"
+    ],
+    "tags": [
+      "тосты",
+      "хлеб",
+      "испания"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": true,
+      "glutenFree": false,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "хлеб",
+        "quantity": 160,
+        "unit": "г",
+        "category": "bakery"
+      },
+      {
+        "name": "помидоры",
+        "quantity": 220,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "чеснок",
+        "quantity": 1,
+        "unit": "зубчик",
+        "category": "vegetables"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 15,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Нарежьте хлеб и подсушите ломтики на сухой сковороде.",
+      "Разрежьте спелые помидоры пополам и натрите мякоть до кожицы. Посолите.",
+      "Натрите хлеб чесноком, выложите томаты и сбрызните маслом. Подавайте сразу."
+    ]
+  },
+  {
+    "id": "intl-097",
+    "title": "Картофель на завтрак с перцем и луком",
+    "cuisines": [
+      "american"
+    ],
+    "description": "Румяные кубики картофеля со сладким перцем и паприкой.",
+    "image": "https://www.themealdb.com/images/media/meals/1550441882.jpg",
+    "timeMinutes": 25,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "breakfast"
+    ],
+    "tags": [
+      "картофель",
+      "сковорода",
+      "овощи"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": true,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "картофель",
+        "quantity": 450,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 80,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "перец болгарский",
+        "quantity": 120,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 18,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "паприка",
+        "quantity": 3,
+        "unit": "г",
+        "category": "spices"
+      },
+      {
+        "name": "соль",
+        "quantity": 2,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Нарежьте картофель кубиками по 1,5 см, промойте и промокните полотенцем.",
+      "Разогрейте масло, распределите картофель в один слой и жарьте 12 минут, переворачивая лопаткой.",
+      "Добавьте нарезанные лук и перец. Готовьте ещё 7–9 минут до мягкости картофеля. Посолите и добавьте паприку."
+    ]
+  },
+  {
+    "id": "intl-098",
+    "title": "Блинчики с творогом и изюмом",
+    "cuisines": [
+      "russian"
+    ],
+    "description": "Тонкие блинчики со сладкой творожной начинкой и мягким изюмом.",
+    "image": "https://www.themealdb.com/images/media/meals/58bkyo1593350017.jpg",
+    "timeMinutes": 35,
+    "difficulty": 2,
+    "servings": 3,
+    "mealSlots": [
+      "breakfast"
+    ],
+    "tags": [
+      "блины",
+      "творог",
+      "начинка"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "мука пшеничная",
+        "quantity": 130,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "молоко",
+        "quantity": 300,
+        "unit": "мл",
+        "category": "dairy"
+      },
+      {
+        "name": "яйца",
+        "quantity": 2,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 12,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "творог",
+        "quantity": 250,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "изюм",
+        "quantity": 40,
+        "unit": "г",
+        "category": "fruits"
+      },
+      {
+        "name": "сахар",
+        "quantity": 15,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "сметана",
+        "quantity": 40,
+        "unit": "г",
+        "category": "dairy"
+      }
+    ],
+    "steps": [
+      "Промойте изюм и залейте горячей водой на 5 минут. Слейте воду и обсушите изюм.",
+      "Размешайте яйца с половиной молока и мукой. Влейте оставшееся молоко и масло, размешайте до однородности.",
+      "Испеките тонкие блины на горячей сковороде с двух сторон.",
+      "Разотрите творог со сметаной и сахаром, добавьте изюм. Разложите начинку по блинам и сверните конвертиками."
+    ]
+  },
+  {
+    "id": "intl-099",
+    "title": "Яичница с беконом, грибами и тостами",
+    "cuisines": [
+      "american"
+    ],
+    "description": "Поджаренный хлеб, яйца, шампиньоны и сочные половинки томатов.",
+    "image": "https://www.themealdb.com/images/media/meals/utxryw1511721587.jpg",
+    "timeMinutes": 25,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "breakfast"
+    ],
+    "tags": [
+      "яичница",
+      "грибы",
+      "тост"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "бекон",
+        "quantity": 80,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "яйца",
+        "quantity": 4,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "грибы шампиньоны",
+        "quantity": 180,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "помидоры",
+        "quantity": 180,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "хлеб тостовый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "bakery"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 5,
+        "unit": "мл",
+        "category": "oils"
+      }
+    ],
+    "steps": [
+      "Подрумяньте тосты на сухой сковороде. Обжарьте бекон до готовности и переложите на тарелку.",
+      "Разрежьте шампиньоны и помидоры пополам. Обжарьте на вытопившемся жире до мягкости, затем снимите со сковороды.",
+      "Добавьте немного масла, разбейте яйца и приготовьте под крышкой. Подайте вместе с беконом, грибами, помидорами и тостами."
+    ]
+  },
+  {
+    "id": "intl-100",
+    "title": "Гренки с корицей и мёдом",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Молочные гренки в стиле испанских торрихас с ароматом корицы.",
+    "image": "https://www.themealdb.com/images/media/meals/927vvp1779732018.jpg",
+    "timeMinutes": 15,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "breakfast"
+    ],
+    "tags": [
+      "гренки",
+      "сладкое",
+      "быстро"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "батон",
+        "quantity": 160,
+        "unit": "г",
+        "category": "bakery"
+      },
+      {
+        "name": "молоко",
+        "quantity": 120,
+        "unit": "мл",
+        "category": "dairy"
+      },
+      {
+        "name": "яйца",
+        "quantity": 1,
+        "unit": "шт",
+        "category": "eggs"
+      },
+      {
+        "name": "сливочное масло",
+        "quantity": 12,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "корица",
+        "quantity": 2,
+        "unit": "г",
+        "category": "spices",
+        "role": "required"
+      },
+      {
+        "name": "мёд",
+        "quantity": 18,
+        "unit": "г",
+        "category": "sauces"
+      }
+    ],
+    "steps": [
+      "Нарежьте батон толстыми ломтиками. Молоко смешайте с корицей, в отдельной миске взбейте яйцо.",
+      "Быстро окуните каждый ломтик в молоко, затем в яйцо.",
+      "Растопите масло и обжарьте гренки с обеих сторон до румяной корочки. Перед подачей полейте мёдом."
+    ]
+  },
+  {
+    "id": "intl-101",
+    "title": "Томатный крем-суп с базиликом",
+    "cuisines": [
+      "italian"
+    ],
+    "description": "Густой суп из томатов и сливок с тонко нарезанным базиликом.",
+    "image": "https://www.themealdb.com/images/media/meals/stpuws1511191310.jpg",
+    "timeMinutes": 30,
+    "difficulty": 1,
+    "servings": 3,
+    "mealSlots": [
+      "lunch"
+    ],
+    "tags": [
+      "суп",
+      "томаты",
+      "блендер"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "томаты консервированные",
+        "quantity": 700,
+        "unit": "г",
+        "category": "sauces"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "чеснок",
+        "quantity": 2,
+        "unit": "зубчик",
+        "category": "vegetables"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 15,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "сливки",
+        "quantity": 100,
+        "unit": "мл",
+        "category": "dairy"
+      },
+      {
+        "name": "вода",
+        "quantity": 250,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "базилик свежий",
+        "quantity": 10,
+        "unit": "г",
+        "category": "spices",
+        "role": "required"
+      },
+      {
+        "name": "соль",
+        "quantity": 3,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Мелко нарежьте лук и чеснок. Обжарьте в кастрюле на масле до мягкости.",
+      "Добавьте томаты вместе с соком и воду. Посолите и варите 15 минут на слабом огне.",
+      "Измельчите погружным блендером, влейте сливки и прогрейте. Разложите по тарелкам и посыпьте базиликом."
+    ]
+  },
+  {
+    "id": "intl-102",
+    "title": "Крем-суп из брокколи с сыром",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Зелёный суп с мягкой текстурой благодаря картофелю и тёртому сыру.",
+    "image": "https://www.themealdb.com/images/media/meals/tvvxpv1511191952.jpg",
+    "timeMinutes": 30,
+    "difficulty": 1,
+    "servings": 3,
+    "mealSlots": [
+      "lunch"
+    ],
+    "tags": [
+      "суп",
+      "сыр",
+      "блендер"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "брокколи",
+        "quantity": 450,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "картофель",
+        "quantity": 230,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 70,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "сыр твёрдый",
+        "quantity": 90,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "молоко",
+        "quantity": 150,
+        "unit": "мл",
+        "category": "dairy"
+      },
+      {
+        "name": "вода",
+        "quantity": 700,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "сливочное масло",
+        "quantity": 15,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "соль",
+        "quantity": 2,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "В кастрюле растопите масло и припустите нарезанный лук. Добавьте кубики картофеля и воду.",
+      "Через 12 минут после закипания положите соцветия брокколи. Варите ещё 6 минут до мягкости.",
+      "Влейте молоко, измельчите суп блендером. Вмешайте тёртый сыр, прогрейте на слабом огне и посолите."
+    ]
+  },
+  {
+    "id": "intl-103",
+    "title": "Грибной суп с гречкой",
+    "cuisines": [
+      "russian"
+    ],
+    "description": "Гречневая крупа и обжаренные шампиньоны придают супу насыщенный аромат.",
+    "image": "https://www.themealdb.com/images/media/meals/1ngcbf1628770793.jpg",
+    "timeMinutes": 35,
+    "difficulty": 1,
+    "servings": 4,
+    "mealSlots": [
+      "lunch"
+    ],
+    "tags": [
+      "суп",
+      "гречка",
+      "грибы"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": true,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "грибы шампиньоны",
+        "quantity": 320,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "гречка",
+        "quantity": 100,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "картофель",
+        "quantity": 280,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "морковь",
+        "quantity": 90,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 90,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "вода",
+        "quantity": 1400,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 18,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 4,
+        "unit": "г",
+        "category": "spices"
+      },
+      {
+        "name": "укроп",
+        "quantity": 8,
+        "unit": "г",
+        "category": "spices",
+        "role": "optional"
+      }
+    ],
+    "steps": [
+      "Промойте гречку. В кипящую воду положите крупу и нарезанный кубиками картофель.",
+      "На масле обжарьте лук и морковь. Добавьте нарезанные пластинками грибы и готовьте до испарения жидкости.",
+      "Переложите зажарку в кастрюлю, посолите и варите ещё 10 минут. По желанию добавьте укроп."
+    ]
+  },
+  {
+    "id": "intl-104",
+    "title": "Суп из белой фасоли с морковью",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Сытный овощной суп с белой фасолью. Сухую фасоль замочите накануне.",
+    "image": "https://www.themealdb.com/images/media/meals/p5nzbk1782680889.jpg",
+    "timeMinutes": 90,
+    "difficulty": 1,
+    "servings": 4,
+    "mealSlots": [
+      "lunch"
+    ],
+    "tags": [
+      "суп",
+      "фасоль",
+      "постное"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": true,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "фасоль белая",
+        "quantity": 220,
+        "unit": "г",
+        "category": "legumes"
+      },
+      {
+        "name": "морковь",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "сельдерей",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "чеснок",
+        "quantity": 2,
+        "unit": "зубчик",
+        "category": "vegetables"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 20,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "вода",
+        "quantity": 1500,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "соль",
+        "quantity": 4,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Замочите сухую фасоль на ночь, слейте воду и промойте зёрна.",
+      "Залейте свежей водой, доведите до кипения и варите до мягкости фасоли около часа.",
+      "Нарежьте морковь, сельдерей, лук и чеснок. Обжарьте на масле 7 минут.",
+      "Соедините с фасолью, посолите и варите ещё 15 минут. Разомните часть фасоли в кастрюле для густоты."
+    ]
+  },
+  {
+    "id": "intl-105",
+    "title": "Холодный гаспачо с огурцом",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Быстрый летний суп из охлаждённых помидоров, перца и огурцов.",
+    "image": "https://www.themealdb.com/images/media/meals/h5qmn31763304965.jpg",
+    "timeMinutes": 20,
+    "difficulty": 1,
+    "servings": 3,
+    "mealSlots": [
+      "lunch"
+    ],
+    "tags": [
+      "суп",
+      "без плиты",
+      "испания"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": true,
+      "glutenFree": false,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "помидоры",
+        "quantity": 650,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "огурцы",
+        "quantity": 200,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "перец болгарский",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "чеснок",
+        "quantity": 1,
+        "unit": "зубчик",
+        "category": "vegetables"
+      },
+      {
+        "name": "хлеб",
+        "quantity": 60,
+        "unit": "г",
+        "category": "bakery"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 25,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "уксус",
+        "quantity": 8,
+        "unit": "мл",
+        "category": "sauces"
+      },
+      {
+        "name": "вода",
+        "quantity": 120,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "соль",
+        "quantity": 3,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Замочите хлеб в холодной воде на 5 минут.",
+      "Крупно нарежьте охлаждённые овощи, удалив семена перца. Отложите немного огурца для подачи.",
+      "Измельчите овощи с чесноком, хлебом и водой в блендере. Добавьте соль, уксус и масло, взбейте ещё раз. Подайте с кубиками огурца."
+    ]
+  },
+  {
+    "id": "intl-106",
+    "title": "Тыквенный суп с имбирём и кокосовым молоком",
+    "cuisines": [
+      "asian"
+    ],
+    "description": "Сладкая тыква, свежий имбирь и немного сока лайма в нежном супе.",
+    "image": "https://www.themealdb.com/images/media/meals/1brbso1763585098.jpg",
+    "timeMinutes": 35,
+    "difficulty": 1,
+    "servings": 3,
+    "mealSlots": [
+      "lunch"
+    ],
+    "tags": [
+      "суп",
+      "тыква",
+      "имбирь"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": true,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "тыква",
+        "quantity": 650,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "имбирь",
+        "quantity": 15,
+        "unit": "г",
+        "category": "vegetables",
+        "role": "required"
+      },
+      {
+        "name": "кокосовое молоко",
+        "quantity": 250,
+        "unit": "мл",
+        "category": "sauces"
+      },
+      {
+        "name": "вода",
+        "quantity": 500,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 12,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "лаймы",
+        "quantity": 40,
+        "unit": "г",
+        "category": "fruits"
+      },
+      {
+        "name": "соль",
+        "quantity": 3,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Очистите тыкву, нарежьте кубиками. Мелко нарежьте лук и натрите очищенный корень имбиря.",
+      "В кастрюле на масле прогрейте лук и имбирь. Добавьте тыкву, воду и соль. Варите 20 минут.",
+      "Пробейте суп блендером, влейте кокосовое молоко и прогрейте. В готовый суп выжмите сок лайма."
+    ]
+  },
+  {
+    "id": "intl-107",
+    "title": "Гороховый суп с поджаренным беконом",
+    "cuisines": [
+      "russian"
+    ],
+    "description": "Густой суп из колотого гороха с картофелем и хрустящим беконом.",
+    "image": "https://www.themealdb.com/images/media/meals/xxtsvx1511814083.jpg",
+    "timeMinutes": 65,
+    "difficulty": 1,
+    "servings": 4,
+    "mealSlots": [
+      "lunch"
+    ],
+    "tags": [
+      "суп",
+      "горох",
+      "бекон"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "горох",
+        "quantity": 220,
+        "unit": "г",
+        "category": "legumes"
+      },
+      {
+        "name": "картофель",
+        "quantity": 300,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "бекон",
+        "quantity": 120,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "морковь",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "вода",
+        "quantity": 1600,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "соль",
+        "quantity": 3,
+        "unit": "г",
+        "category": "spices"
+      },
+      {
+        "name": "лавровый лист",
+        "quantity": 1,
+        "unit": "шт",
+        "category": "spices",
+        "role": "optional"
+      }
+    ],
+    "steps": [
+      "Промойте колотый горох и залейте водой. После закипания снимите пену и варите 35 минут.",
+      "Нарежьте бекон и обжарьте до хруста. Снимите его со сковороды, а на оставшемся жире обжарьте лук и морковь.",
+      "Положите в суп нарезанный картофель и зажарку. По желанию положите лавровый лист. Варите до мягкости картофеля и гороха.",
+      "Удалите лавровый лист, посолите суп и добавьте в каждую тарелку бекон."
+    ]
+  },
+  {
+    "id": "intl-108",
+    "title": "Сливочный рыбный суп с лососем",
+    "cuisines": [
+      "russian"
+    ],
+    "description": "Лёгкий рыбный суп с картофелем, морковью и сливками.",
+    "image": "https://www.themealdb.com/images/media/meals/raqjbj1762773035.jpg",
+    "timeMinutes": 35,
+    "difficulty": 1,
+    "servings": 4,
+    "mealSlots": [
+      "lunch"
+    ],
+    "tags": [
+      "суп",
+      "рыба",
+      "лосось"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "лосось",
+        "quantity": 360,
+        "unit": "г",
+        "category": "fish"
+      },
+      {
+        "name": "картофель",
+        "quantity": 350,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "морковь",
+        "quantity": 110,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 80,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "сливки",
+        "quantity": 180,
+        "unit": "мл",
+        "category": "dairy"
+      },
+      {
+        "name": "вода",
+        "quantity": 1100,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "сливочное масло",
+        "quantity": 15,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "соль",
+        "quantity": 4,
+        "unit": "г",
+        "category": "spices"
+      },
+      {
+        "name": "укроп",
+        "quantity": 10,
+        "unit": "г",
+        "category": "spices",
+        "role": "optional"
+      }
+    ],
+    "steps": [
+      "Нарежьте лук и морковь и слегка обжарьте в кастрюле на сливочном масле.",
+      "Добавьте воду, соль и картофель кубиками. Варите 15 минут после закипания.",
+      "Удалите кожу и кости у филе, нарежьте рыбу и опустите в суп. Варите 7–9 минут до готовности лосося.",
+      "Влейте сливки и прогрейте на слабом огне. По желанию посыпьте укропом."
+    ]
+  },
+  {
+    "id": "intl-109",
+    "title": "Курица с шампиньонами под картофельной корочкой",
+    "cuisines": [
+      "russian"
+    ],
+    "description": "Запеканка из куриного филе, грибов и тонких ломтиков картофеля.",
+    "image": "https://www.themealdb.com/images/media/meals/uuuspp1511297945.jpg",
+    "timeMinutes": 60,
+    "difficulty": 2,
+    "servings": 3,
+    "mealSlots": [
+      "dinner"
+    ],
+    "tags": [
+      "запеканка",
+      "духовка",
+      "курица"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "куриное филе",
+        "quantity": 450,
+        "unit": "г",
+        "category": "poultry"
+      },
+      {
+        "name": "грибы шампиньоны",
+        "quantity": 250,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "картофель",
+        "quantity": 450,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "сметана",
+        "quantity": 120,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 15,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 3,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Разогрейте духовку до 200 °C. Нарежьте филе кусочками, а грибы и картофель тонкими пластинками.",
+      "Обжарьте лук и грибы на половине масла. Добавьте курицу и готовьте 6 минут, помешивая.",
+      "Посолите, добавьте сметану и переложите в форму. Выложите сверху картофель внахлёст и смажьте оставшимся маслом.",
+      "Накройте форму фольгой и запекайте 25 минут. Снимите фольгу и запекайте ещё 15 минут до мягкости картофеля и полной готовности курицы."
+    ]
+  },
+  {
+    "id": "intl-110",
+    "title": "Лосось в духовке с фенхелем и черри",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Филе на подушке из запечённого фенхеля с помидорами и лимоном.",
+    "image": "https://www.themealdb.com/images/media/meals/1548772327.jpg",
+    "timeMinutes": 35,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "dinner"
+    ],
+    "tags": [
+      "рыба",
+      "духовка",
+      "овощи"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "лосось",
+        "quantity": 320,
+        "unit": "г",
+        "category": "fish"
+      },
+      {
+        "name": "фенхель",
+        "quantity": 220,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "помидоры черри",
+        "quantity": 200,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лимоны",
+        "quantity": 60,
+        "unit": "г",
+        "category": "fruits"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 15,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 2,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Нагрейте духовку до 200 °C. Тонко нарежьте фенхель, смешайте с половиной масла и запеките 12 минут.",
+      "Уложите на фенхель две порции филе без костей и половинки черри. Посолите, полейте оставшимся маслом и лимонным соком.",
+      "Запекайте ещё 13–17 минут в зависимости от толщины рыбы, до готовности в центре."
+    ]
+  },
+  {
+    "id": "intl-111",
+    "title": "Рататуй с баклажаном и кабачком",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Тушёные овощи с томатами, чесноком и пряными травами.",
+    "image": "https://www.themealdb.com/images/media/meals/wrpwuu1511786491.jpg",
+    "timeMinutes": 45,
+    "difficulty": 1,
+    "servings": 3,
+    "mealSlots": [
+      "dinner"
+    ],
+    "tags": [
+      "овощи",
+      "рагу",
+      "сковорода"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": true,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "баклажаны",
+        "quantity": 300,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "кабачки",
+        "quantity": 300,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "перец болгарский",
+        "quantity": 200,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "помидоры",
+        "quantity": 350,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "чеснок",
+        "quantity": 2,
+        "unit": "зубчик",
+        "category": "vegetables"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 25,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 3,
+        "unit": "г",
+        "category": "spices"
+      },
+      {
+        "name": "тимьян",
+        "quantity": 2,
+        "unit": "г",
+        "category": "spices",
+        "role": "optional"
+      }
+    ],
+    "steps": [
+      "Нарежьте баклажан, кабачок и перец одинаковыми кубиками. Измельчите лук и чеснок.",
+      "Обжарьте на масле баклажан и перец 8 минут. Добавьте лук, чеснок и кабачок, перемешайте.",
+      "Выложите нарезанные помидоры. Посолите, при желании добавьте тимьян и тушите 20 минут. Снимите крышку на последние 5 минут."
+    ]
+  },
+  {
+    "id": "intl-112",
+    "title": "Медовая курица с брокколи и картофелем",
+    "cuisines": [
+      "american"
+    ],
+    "description": "Ужин на одном противне с горчично-медовой глазурью.",
+    "image": "https://www.themealdb.com/images/media/meals/kvbotn1581012881.jpg",
+    "timeMinutes": 45,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "dinner"
+    ],
+    "tags": [
+      "курица",
+      "духовка",
+      "брокколи"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "куриное филе",
+        "quantity": 340,
+        "unit": "г",
+        "category": "poultry"
+      },
+      {
+        "name": "картофель",
+        "quantity": 350,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "брокколи",
+        "quantity": 220,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "мёд",
+        "quantity": 20,
+        "unit": "г",
+        "category": "sauces"
+      },
+      {
+        "name": "горчица",
+        "quantity": 15,
+        "unit": "г",
+        "category": "sauces"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 18,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 3,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Нагрейте духовку до 200 °C. Картофель нарежьте небольшими дольками, посолите и сбрызните половиной масла. Запекайте 15 минут.",
+      "Смешайте мёд, горчицу и оставшееся масло. Разрежьте филе на небольшие кусочки и обмажьте глазурью.",
+      "Добавьте к картофелю филе, через 10 минут разложите рядом брокколи. Запекайте ещё 12–15 минут до полной готовности курицы."
+    ]
+  },
+  {
+    "id": "intl-113",
+    "title": "Говяжьи тефтели в томатном соусе",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Небольшие мясные шарики с чесноком, зирой и томатами.",
+    "image": "https://www.themealdb.com/images/media/meals/8rfd4q1764112993.jpg",
+    "timeMinutes": 35,
+    "difficulty": 2,
+    "servings": 3,
+    "mealSlots": [
+      "dinner"
+    ],
+    "tags": [
+      "фарш",
+      "тефтели",
+      "сковорода"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "фарш говяжий",
+        "quantity": 450,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "чеснок",
+        "quantity": 2,
+        "unit": "зубчик",
+        "category": "vegetables"
+      },
+      {
+        "name": "томаты консервированные",
+        "quantity": 400,
+        "unit": "г",
+        "category": "sauces"
+      },
+      {
+        "name": "панировочные сухари",
+        "quantity": 35,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 15,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "зира",
+        "quantity": 2,
+        "unit": "г",
+        "category": "spices"
+      },
+      {
+        "name": "соль",
+        "quantity": 4,
+        "unit": "г",
+        "category": "spices"
+      },
+      {
+        "name": "петрушка",
+        "quantity": 8,
+        "unit": "г",
+        "category": "spices",
+        "role": "optional"
+      }
+    ],
+    "steps": [
+      "Измельчите лук и чеснок. Половину лука смешайте с фаршем, сухарями, зирой и солью. Скатайте 15 небольших шариков.",
+      "Обжарьте тефтели на масле со всех сторон. Добавьте оставшийся лук и чеснок.",
+      "Разомните томаты вилкой, влейте вместе с соком. Тушите под крышкой 18–20 минут до полной готовности фарша. Перед подачей можно добавить петрушку."
+    ]
+  },
+  {
+    "id": "intl-114",
+    "title": "Тофу с брокколи и кешью в соевом соусе",
+    "cuisines": [
+      "asian"
+    ],
+    "description": "Обжаренный тофу с зелёными овощами, орехами и чесноком.",
+    "image": "https://www.themealdb.com/images/media/meals/minfsc1763766806.jpg",
+    "timeMinutes": 25,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "dinner"
+    ],
+    "tags": [
+      "вок",
+      "тофу",
+      "быстро"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": true,
+      "glutenFree": false,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "тофу",
+        "quantity": 320,
+        "unit": "г",
+        "category": "legumes"
+      },
+      {
+        "name": "брокколи",
+        "quantity": 260,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "шпинат",
+        "quantity": 80,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "кешью",
+        "quantity": 45,
+        "unit": "г",
+        "category": "nuts"
+      },
+      {
+        "name": "соевый соус",
+        "quantity": 30,
+        "unit": "мл",
+        "category": "sauces"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 15,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "чеснок",
+        "quantity": 2,
+        "unit": "зубчик",
+        "category": "vegetables"
+      },
+      {
+        "name": "вода",
+        "quantity": 50,
+        "unit": "мл",
+        "category": "other"
+      }
+    ],
+    "steps": [
+      "Обсушите тофу, нарежьте кубиками. Подрумяньте на масле и отложите.",
+      "Разделите брокколи на небольшие соцветия, выложите в сковороду с водой и накройте на 4 минуты.",
+      "Добавьте измельчённый чеснок, шпинат и кешью. Верните тофу, влейте соевый соус и обжаривайте ещё 2 минуты."
+    ]
+  },
+  {
+    "id": "intl-115",
+    "title": "Домашняя шаурма с курицей и йогуртовым соусом",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Тонкий лаваш с пряной курицей, свежими овощами и чесночным йогуртом.",
+    "image": "https://www.themealdb.com/images/media/meals/hcg6l91763596970.jpg",
+    "timeMinutes": 30,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "dinner"
+    ],
+    "tags": [
+      "лаваш",
+      "курица",
+      "с собой"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "лаваш",
+        "quantity": 160,
+        "unit": "г",
+        "category": "bakery"
+      },
+      {
+        "name": "куриное филе",
+        "quantity": 300,
+        "unit": "г",
+        "category": "poultry"
+      },
+      {
+        "name": "огурцы",
+        "quantity": 120,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "помидоры",
+        "quantity": 150,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "салат листовой",
+        "quantity": 50,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "йогурт натуральный",
+        "quantity": 100,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "чеснок",
+        "quantity": 1,
+        "unit": "зубчик",
+        "category": "vegetables"
+      },
+      {
+        "name": "паприка",
+        "quantity": 3,
+        "unit": "г",
+        "category": "spices"
+      },
+      {
+        "name": "подсолнечное масло",
+        "quantity": 10,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 2,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Нарежьте филе полосками, перемешайте с маслом, паприкой и солью. Обжарьте до полной готовности.",
+      "Смешайте йогурт с измельчённым чесноком. Нашинкуйте салат, огурец и помидоры.",
+      "Смажьте два листа лаваша соусом, распределите овощи и курицу. Подогните края, сверните и подрумяньте на сухой сковороде."
+    ]
+  },
+  {
+    "id": "intl-116",
+    "title": "Голубцы с рисом и говядиной",
+    "cuisines": [
+      "russian"
+    ],
+    "description": "Капустные конвертики с мясной начинкой в томатно-сметанном соусе.",
+    "image": "https://www.themealdb.com/images/media/meals/z267f71764364072.jpg",
+    "timeMinutes": 80,
+    "difficulty": 3,
+    "servings": 4,
+    "mealSlots": [
+      "dinner"
+    ],
+    "tags": [
+      "капуста",
+      "фарш",
+      "тушение"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "капуста белокочанная",
+        "quantity": 800,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "фарш говяжий",
+        "quantity": 450,
+        "unit": "г",
+        "category": "meat"
+      },
+      {
+        "name": "рис",
+        "quantity": 120,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "лук репчатый",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "морковь",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "томатная паста",
+        "quantity": 50,
+        "unit": "г",
+        "category": "sauces"
+      },
+      {
+        "name": "сметана",
+        "quantity": 100,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "вода",
+        "quantity": 600,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "соль",
+        "quantity": 5,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Промойте рис, залейте 200 мл воды и варите 8 минут. Отделите 8 крупных капустных листьев и бланшируйте в кипятке до гибкости.",
+      "Срежьте утолщения на листьях. Смешайте фарш с рисом, измельчённым луком, тёртой морковью и солью.",
+      "Разложите начинку на листьях, сверните конвертиками и уложите швом вниз в сотейник.",
+      "Разведите сметану и томатную пасту в оставшейся воде. Залейте голубцы, доведите до кипения и тушите под крышкой 45–50 минут до готовности начинки."
+    ]
+  },
+  {
+    "id": "intl-117",
+    "title": "Хумус с лимоном и кунжутом",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Густая нутовая паста для овощей и хлеба. Нут замочите на ночь.",
+    "image": "https://www.themealdb.com/images/media/meals/gpon5u1763801180.jpg",
+    "timeMinutes": 90,
+    "difficulty": 1,
+    "servings": 6,
+    "mealSlots": [
+      "snack"
+    ],
+    "tags": [
+      "намазка",
+      "нут",
+      "постное"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": true,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "нут",
+        "quantity": 180,
+        "unit": "г",
+        "category": "legumes"
+      },
+      {
+        "name": "кунжут",
+        "quantity": 35,
+        "unit": "г",
+        "category": "nuts"
+      },
+      {
+        "name": "лимоны",
+        "quantity": 70,
+        "unit": "г",
+        "category": "fruits"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 25,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "чеснок",
+        "quantity": 1,
+        "unit": "зубчик",
+        "category": "vegetables"
+      },
+      {
+        "name": "соль",
+        "quantity": 2,
+        "unit": "г",
+        "category": "spices"
+      },
+      {
+        "name": "вода",
+        "quantity": 800,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "паприка",
+        "quantity": 1,
+        "unit": "г",
+        "category": "spices",
+        "role": "optional"
+      }
+    ],
+    "steps": [
+      "Залейте нут на ночь водой. Утром промойте, залейте свежей водой и варите до мягкости 60–80 минут.",
+      "Сохраните чашку отвара. Кунжут слегка подрумяньте на сухой сковороде и измельчите с маслом в блендере.",
+      "Добавьте нут, лимонный сок, чеснок и соль. Взбейте, понемногу добавляя отвар до желаемой густоты. По желанию посыпьте паприкой."
+    ]
+  },
+  {
+    "id": "intl-118",
+    "title": "Битые огурцы с кунжутом",
+    "cuisines": [
+      "asian"
+    ],
+    "description": "Хрустящие огурцы с чесночной заправкой и кунжутом.",
+    "image": "https://www.themealdb.com/images/media/meals/93iok31766436070.jpg",
+    "timeMinutes": 15,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "snack"
+    ],
+    "tags": [
+      "салат",
+      "без плиты",
+      "быстро"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": true,
+      "glutenFree": false,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "огурцы",
+        "quantity": 350,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "чеснок",
+        "quantity": 1,
+        "unit": "зубчик",
+        "category": "vegetables"
+      },
+      {
+        "name": "соевый соус",
+        "quantity": 15,
+        "unit": "мл",
+        "category": "sauces"
+      },
+      {
+        "name": "уксус",
+        "quantity": 5,
+        "unit": "мл",
+        "category": "sauces"
+      },
+      {
+        "name": "кунжутное масло",
+        "quantity": 8,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "кунжут",
+        "quantity": 10,
+        "unit": "г",
+        "category": "nuts"
+      }
+    ],
+    "steps": [
+      "Разрежьте огурцы вдоль и слегка придавите плоской стороной лопатки. Нарежьте на крупные кусочки.",
+      "Смешайте соевый соус, измельчённый чеснок, уксус и масло.",
+      "Заправьте огурцы и дайте постоять 10 минут. Посыпьте кунжутом."
+    ]
+  },
+  {
+    "id": "intl-119",
+    "title": "Шопский салат с брынзой",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Сочные помидоры, огурцы и сладкий перец под слоем тёртой брынзы.",
+    "image": "https://www.themealdb.com/images/media/meals/bqx8mc1782684286.jpg",
+    "timeMinutes": 15,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "snack"
+    ],
+    "tags": [
+      "салат",
+      "овощи",
+      "без плиты"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "помидоры",
+        "quantity": 230,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "огурцы",
+        "quantity": 180,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "перец болгарский",
+        "quantity": 120,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лук красный",
+        "quantity": 40,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "брынза",
+        "quantity": 90,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 12,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "петрушка",
+        "quantity": 8,
+        "unit": "г",
+        "category": "spices",
+        "role": "optional"
+      }
+    ],
+    "steps": [
+      "Крупно нарежьте огурцы, помидоры и перец. Лук нарежьте тонкими полукольцами.",
+      "Соедините овощи в салатнике, заправьте оливковым маслом и перемешайте.",
+      "Натрите сверху брынзу и при желании добавьте петрушку."
+    ]
+  },
+  {
+    "id": "intl-120",
+    "title": "Шоколадный мусс из авокадо",
+    "cuisines": [
+      "american"
+    ],
+    "description": "Бархатный десерт из спелого авокадо и банана с какао.",
+    "image": "https://www.themealdb.com/images/media/meals/uttuxy1511382180.jpg",
+    "timeMinutes": 10,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "snack"
+    ],
+    "tags": [
+      "сладкое",
+      "без плиты",
+      "блендер"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "авокадо",
+        "quantity": 150,
+        "unit": "г",
+        "category": "fruits"
+      },
+      {
+        "name": "бананы",
+        "quantity": 130,
+        "unit": "г",
+        "category": "fruits"
+      },
+      {
+        "name": "какао-порошок",
+        "quantity": 15,
+        "unit": "г",
+        "category": "other"
+      },
+      {
+        "name": "вода",
+        "quantity": 30,
+        "unit": "мл",
+        "category": "other"
+      },
+      {
+        "name": "мёд",
+        "quantity": 10,
+        "unit": "г",
+        "category": "sauces",
+        "role": "optional"
+      }
+    ],
+    "steps": [
+      "Очистите банан. Разрежьте авокадо, удалите косточку и ложкой выньте мякоть.",
+      "Взбейте фрукты с какао и водой в блендере до гладкой текстуры.",
+      "Попробуйте мусс, при желании добавьте мёд и взбейте ещё раз. Разложите по креманкам."
+    ]
+  },
+  {
+    "id": "intl-121",
+    "title": "Салат с запечённым лососем и авокадо",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Тёплые кусочки рыбы на салатных листьях с авокадо и лимонной заправкой.",
+    "image": "https://www.themealdb.com/images/media/meals/1549542994.jpg",
+    "timeMinutes": 25,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "snack"
+    ],
+    "tags": [
+      "салат",
+      "рыба",
+      "авокадо"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": false,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": true
+    },
+    "ingredients": [
+      {
+        "name": "лосось",
+        "quantity": 180,
+        "unit": "г",
+        "category": "fish"
+      },
+      {
+        "name": "авокадо",
+        "quantity": 120,
+        "unit": "г",
+        "category": "fruits"
+      },
+      {
+        "name": "салат листовой",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "огурцы",
+        "quantity": 100,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "лимоны",
+        "quantity": 40,
+        "unit": "г",
+        "category": "fruits"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 8,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "соль",
+        "quantity": 1,
+        "unit": "г",
+        "category": "spices"
+      }
+    ],
+    "steps": [
+      "Посолите филе без костей и запекайте при 200 °C около 15 минут до готовности.",
+      "Промойте и обсушите салат. Нарежьте огурец и мякоть авокадо. Смешайте масло с лимонным соком.",
+      "Разберите тёплую рыбу на кусочки, положите поверх овощей и полейте заправкой."
+    ]
+  },
+  {
+    "id": "intl-122",
+    "title": "Яблочно-ягодный крамбл",
+    "cuisines": [
+      "american"
+    ],
+    "description": "Запечённые яблоки с ягодами под рассыпчатой овсяной крошкой.",
+    "image": "https://www.themealdb.com/images/media/meals/xvsurr1511719182.jpg",
+    "timeMinutes": 35,
+    "difficulty": 1,
+    "servings": 4,
+    "mealSlots": [
+      "snack"
+    ],
+    "tags": [
+      "выпечка",
+      "фрукты",
+      "духовка"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "яблоки",
+        "quantity": 400,
+        "unit": "г",
+        "category": "fruits"
+      },
+      {
+        "name": "черника",
+        "quantity": 120,
+        "unit": "г",
+        "category": "fruits"
+      },
+      {
+        "name": "овсяные хлопья",
+        "quantity": 60,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "мука пшеничная",
+        "quantity": 45,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "сливочное масло",
+        "quantity": 45,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "сахар",
+        "quantity": 25,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "корица",
+        "quantity": 2,
+        "unit": "г",
+        "category": "spices",
+        "role": "optional"
+      }
+    ],
+    "steps": [
+      "Нагрейте духовку до 190 °C. Нарежьте яблоки без сердцевины кубиками, перемешайте с черникой и выложите в форму.",
+      "Разотрите холодное масло с мукой, сахаром и овсяными хлопьями. По желанию добавьте корицу.",
+      "Распределите крошку поверх фруктов, не утрамбовывая. Выпекайте 25 минут до золотистой корочки."
+    ]
+  },
+  {
+    "id": "intl-123",
+    "title": "Перцы с творогом и фетой",
+    "cuisines": [
+      "mediterranean"
+    ],
+    "description": "Половинки сладкого перца с мягкой сырной начинкой и зеленью.",
+    "image": "https://www.themealdb.com/images/media/meals/w0rsga1782683912.jpg",
+    "timeMinutes": 30,
+    "difficulty": 1,
+    "servings": 3,
+    "mealSlots": [
+      "snack"
+    ],
+    "tags": [
+      "овощи",
+      "духовка",
+      "творог"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": true,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "перец болгарский",
+        "quantity": 420,
+        "unit": "г",
+        "category": "vegetables"
+      },
+      {
+        "name": "творог",
+        "quantity": 180,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "сыр фета",
+        "quantity": 90,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "чеснок",
+        "quantity": 1,
+        "unit": "зубчик",
+        "category": "vegetables"
+      },
+      {
+        "name": "оливковое масло",
+        "quantity": 8,
+        "unit": "мл",
+        "category": "oils"
+      },
+      {
+        "name": "укроп",
+        "quantity": 8,
+        "unit": "г",
+        "category": "spices",
+        "role": "optional"
+      }
+    ],
+    "steps": [
+      "Разрежьте три перца вдоль и удалите семена. Слегка смажьте стенки маслом.",
+      "Разомните фету с творогом и чесноком. При желании вмешайте мелко нарезанный укроп.",
+      "Наполните половинки начинкой и запекайте при 190 °C около 20 минут, пока перцы не станут мягкими."
+    ]
+  },
+  {
+    "id": "intl-124",
+    "title": "Горячий сэндвич с макаронами и сыром",
+    "cuisines": [
+      "american"
+    ],
+    "description": "Сытный тост с нежной сырной начинкой и хрустящей корочкой.",
+    "image": "https://www.themealdb.com/images/media/meals/xutquv1505330523.jpg",
+    "timeMinutes": 20,
+    "difficulty": 1,
+    "servings": 2,
+    "mealSlots": [
+      "snack"
+    ],
+    "tags": [
+      "тосты",
+      "сыр",
+      "сковорода"
+    ],
+    "dietFlags": {
+      "highProtein": false,
+      "lowCalorie": false,
+      "lowCarb": false,
+      "lowFat": false,
+      "highFiber": false,
+      "vegetarian": true,
+      "vegan": false,
+      "glutenFree": false,
+      "lactoseFree": false
+    },
+    "ingredients": [
+      {
+        "name": "хлеб тостовый",
+        "quantity": 110,
+        "unit": "г",
+        "category": "bakery"
+      },
+      {
+        "name": "макароны",
+        "quantity": 50,
+        "unit": "г",
+        "category": "grains"
+      },
+      {
+        "name": "сыр твёрдый",
+        "quantity": 65,
+        "unit": "г",
+        "category": "dairy"
+      },
+      {
+        "name": "молоко",
+        "quantity": 45,
+        "unit": "мл",
+        "category": "dairy"
+      },
+      {
+        "name": "сливочное масло",
+        "quantity": 10,
+        "unit": "г",
+        "category": "dairy"
+      }
+    ],
+    "steps": [
+      "Сварите мелкие макароны по инструкции на упаковке и откиньте на дуршлаг.",
+      "Влейте в тёплые макароны молоко, добавьте тёртый сыр и прогрейте на слабом огне, пока сыр не расплавится.",
+      "Разделите начинку между двумя ломтиками хлеба, накройте оставшимися ломтиками и подрумяньте на сковороде со сливочным маслом с двух сторон."
+    ]
+  }
+]

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { aggregateIngredients, buildShoppingItems, canonicalProductName, shoppingKey } from './shopping';
 import type { PlanVariant, Recipe, WizardSettings } from './types';
 import { DEFAULT_SETTINGS } from './types';
+import { RECIPES } from './recipesData';
+import { buildMagnitTransfer } from './magnitTransfer';
 
 function makeRecipe(id: string, ingredients: Recipe['ingredients'], servings = 1): Recipe {
   return {
@@ -35,6 +37,18 @@ function oneDayVariant(recipeIds: string[]): PlanVariant {
 }
 
 const PERSONS_1: WizardSettings = { ...DEFAULT_SETTINGS, persons: 1 };
+
+it('для одной порции тыквенного супа требует 5 г корня имбиря и переносит именно корень',()=>{
+  const soup=RECIPES.find(r=>r.title.startsWith('Тыквенный суп'))!;
+  const items=buildShoppingItems(oneDayVariant([soup.id]),PERSONS_1,new Map([[soup.id,soup]]));
+  const ginger=items.find(i=>i.name==='имбирь')!;
+  expect(ginger).toMatchObject({quantity:5,unit:'г',optional:false});
+  const selectedProduct={sku:'12345',name:'Корень имбиря',brand:'',price:450,packSize:1000,packUnit:'г' as const,
+    kind:'weight' as const,url:'https://magnit.ru/product/12345',rating:null,reviewCount:0,inStock:true,
+    updatedAt:new Date().toISOString(),city:'Ульяновск',storeCode:'997309'};
+  const list=buildMagnitTransfer([{...ginger,selectedProduct}],selectedProduct.city,selectedProduct.storeCode);
+  expect(list.items).toEqual([{sku:'12345',name:'Корень имбиря',kind:'weight',quantity:5}]);
+});
 
 describe('объединение одинаковых продуктов с разным написанием', () => {
   it('«куриная грудка» + «куриное филе» → одна позиция с суммарным весом', () => {

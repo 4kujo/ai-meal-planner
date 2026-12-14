@@ -14,6 +14,7 @@ import intl2Raw from '../data/intl-2.json';
 import intl3Raw from '../data/intl-3.json';
 import intl4Raw from '../data/intl-4.json';
 import intl5Raw from '../data/intl-5.json';
+import intl6Raw from '../data/intl-6.json';
 import cis1Raw from '../data/cis-1.json';
 import cis2Raw from '../data/cis-2.json';
 
@@ -24,7 +25,8 @@ export interface IndexedRecipe extends Recipe {
   healthy: boolean;
 }
 
-const RAW: Recipe[] = [...intl1Raw, ...intl2Raw, ...intl3Raw, ...intl4Raw, ...intl5Raw, ...cis1Raw, ...cis2Raw] as unknown as Recipe[];
+const RAW: Recipe[] = [...intl1Raw, ...intl2Raw, ...intl3Raw, ...intl4Raw, ...intl5Raw, ...cis1Raw, ...cis2Raw, ...intl6Raw] as unknown as Recipe[];
+export const NEW_RECIPE_IDS = new Set(intl6Raw.map(recipe=>recipe.id));
 
 function normalizeRecipe(r: Recipe): IndexedRecipe {
   const nutrition = estimateRecipeNutrition(r);

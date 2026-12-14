@@ -187,7 +187,7 @@ export function ShoppingPage() {
           <div className="divide-y divide-ink-900/5">
             {items.map((item) => {
               const est = estimateItemTotal(item.name, item.category, item.quantity, item.unit);
-              const selected = isCurrentProduct(item.selectedProduct,city,storeCode) ? item.selectedProduct : undefined;
+              const selected = isCurrentProduct(item.selectedProduct,city,storeCode,item.name) ? item.selectedProduct : undefined;
               const actual = selected ? purchaseForProduct(selected,item) : null;
               const estLabel = formatEstimate(est);
               return (

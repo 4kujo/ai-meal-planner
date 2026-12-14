@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RECIPES, getRecipe } from './recipesData';
+import { RECIPES, NEW_RECIPE_IDS, getRecipe, recipePassesFilters } from './recipesData';
 import { CUISINES } from './types';
 import { INGREDIENT_CATEGORIES, MEAL_SLOTS } from './types';
 
@@ -10,7 +10,24 @@ const SLOT_IDS = new Set(MEAL_SLOTS.map((m) => m.id));
 
 describe('целостность базы рецептов', () => {
   it('в базе достаточно рецептов для генерации', () => {
-    expect(RECIPES.length).toBeGreaterThanOrEqual(100);
+    expect(RECIPES.length).toBeGreaterThanOrEqual(160);
+    expect(new Set(RECIPES.map(r=>r.id)).size).toBe(RECIPES.length);
+    expect(new Set(RECIPES.map(r=>r.title.toLowerCase())).size).toBe(RECIPES.length);
+  });
+
+  it('новые блюда доступны для всех приёмов пищи и учитывают исключения',()=>{
+    const added=RECIPES.filter(r=>NEW_RECIPE_IDS.has(r.id));
+    expect(added).toHaveLength(32);
+    expect(new Set(added.map(r=>r.image)).size).toBe(added.length);
+    for (const slot of SLOT_IDS) expect(added.filter(r=>recipePassesFilters(r,{slot}))).toHaveLength(8);
+    for (const recipe of added) {
+      expect(recipe.steps.length,recipe.title).toBeGreaterThanOrEqual(3);
+      expect(recipe.nutrition.kcal,recipe.title).toBeGreaterThan(40);
+      expect(recipe.nutrition.kcal,recipe.title).toBeLessThan(1100);
+    }
+    const soup=added.find(r=>r.title.startsWith('Тыквенный суп'))!;
+    expect(soup.ingredients.find(i=>i.name==='имбирь')?.role).toBe('required');
+    expect(recipePassesFilters(soup,{excludedProducts:['имбирь']})).toBe(false);
   });
 
   it('у каждого рецепта корректные обязательные поля', () => {

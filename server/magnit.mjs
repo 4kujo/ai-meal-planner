@@ -1,5 +1,6 @@
 // Server-side access to the same public catalogue requests used by magnit.ru.
 // No account credentials, payment actions, anti-bot bypass or invented prices.
+import { isFoodProduct, isProduce, matchesIngredient } from '../src/lib/productMatch.mjs';
 const ORIGIN = 'https://magnit.ru';
 const cache = new Map();
 const inflight = new Map();
@@ -47,36 +48,7 @@ export function addressMatchesCity(address, city) {
   return new RegExp(`(?:^|,)\\s*(?:(?:г|город|пгт|с|пос|рп)\\.?\\s+)?${escaped}(?:\\s+г)?\\s*(?:,|$)`,'i').test(normal(address));
 }
 
-// Important attributes are enforced before ranking: species, fresh/canned, fat.
-export function matchesIngredient(ingredient, productName) {
-  const source = normal(ingredient);
-  const name = normal(productName);
-  const transformations = [/корм/,/для кошек/,/для собак/,/шампунь/,/таблетк/,/ароматизатор/,/приправа/,/смесь/,/со вкусом/,/пирож/,/пельмен/,/котлет/,/чипс/,/наггетс/,/фри(?:\s|$)/,/пюре/,/маринован/,/копчен/,/обжар/,/в панировке/,/в собственном соку/,/прованск/,/с травами/,/плавлен/,/снек/,/ветчин/,/колбас/,/по-деревенски/,/со специями/,/запечен/,/сушен/];
-  if(transformations.some(pattern=>pattern.test(name)&&!pattern.test(source))) return false;
-  if(/молоко/.test(source) && !/сгущ|сух|кокос|овсян|минд|соев|шоколад/.test(source) && /сгущ|сух|кокос|овсян|минд|соев|шоколад/.test(name)) return false;
-  if(/яйц/.test(source) && !/перепел/.test(source) && /перепел/.test(name)) return false;
-  if(/филе/.test(source) && !/^филе(?:\s|$)/.test(name)) return false;
-  if(source==='картофель' && !/^картофель(?:\s|$)/.test(name)) return false;
-  if(source==='рис' && !/(?:^|[^а-я])рис(?:[^а-я]|$)/.test(name)) return false;
-  if(source==='соль' && /фасоль|для ванн|посудомо/.test(name)) return false;
-  if(source==='сахар' && /заменител|пудр|ваниль/.test(name)) return false;
-  if(source==='сыр' && /сырник|сырок|соус/.test(name)) return false;
-  if(/^(?:помидоры|томаты)$/.test(source) && !/^(?:помидоры|томаты)(?:\s|$)/.test(name))return false;
-  const comparable = text=>text.replace(/курин[а-я]*|цыпл[а-я]*/g,'птица').replace(/говяж[а-я]*|говядин[а-я]*/g,'говядина').replace(/свин[а-я]*/g,'свинина').replace(/яйц[а-я]*/g,'яйцо').replace(/помидор[а-я]*|томат[а-я]*/g,'томат');
-  const sourceWords=comparable(source);
-  let nameWords=comparable(name);
-  if(/шампиньон|вешенк/.test(nameWords))nameWords+=' грибы';
-  const terms = sourceWords.split(/[^а-яa-z0-9]+/).filter(w=>w.length>=3).map(w=>w.length>5?w.slice(0,-2):w.length>=4?w.replace(/[аыяиое]$/,''):w);
-  const productWords=nameWords.split(/[^а-яa-z0-9]+/);
-  if(!terms.length || !terms.every(w=>productWords.some(word=>word.startsWith(w)))) return false;
-  for(const [a,b] of [['говяж','свин'],['курин','индей'],['свеж','консерв'],['сливоч','раститель']]) {
-    if(source.includes(a) && name.includes(b) && !source.includes(b)) return false;
-  }
-  if(/говяж|говядин/.test(source) && !/свин/.test(source) && /свин/.test(name)) return false;
-  const fat = source.match(/(\d+(?:[.,]\d+)?)\s*%/);
-  if(fat && !name.includes(fat[1].replace(',','.')) && !name.includes(fat[1].replace('.',','))) return false;
-  return true;
-}
+export { matchesIngredient };
 
 export function rankBrands(products) {
   const byBrand = new Map();
@@ -96,6 +68,7 @@ export function parseProduct(detail, item, store) {
   const field = pattern => params.find(p=>pattern.test(p.name))?.value;
   const brand = String(field(/^Бренд$|Торговая марка/i) ?? '');
   const name = String(detail.name ?? item.name);
+  if (!isFoodProduct(name, detail) || detail.isForAdults || detail.isBiometryRequired) return null;
   const sizeMatch = name.match(/(\d+(?:[.,]\d+)?)\s*(кг|мл|шт|г|л)(?=\s|$|[.,)])/i);
   let packSize = sizeMatch ? Number(sizeMatch[1].replace(',','.')) : null;
   let packUnit = sizeMatch?.[2].toLowerCase() ?? null;
@@ -131,11 +104,11 @@ export async function getProducts({city,storeCode,name}) {
   if(!store) throw new Error('Выберите магазин из списка для вашего города');
   return cached(`products:${normal(city)}:${store.code}:${normal(name)}`, async()=>{
     const data = await request('/v2/goods/search', {
-      term:name, pagination:{offset:0,limit:36}, sort:{order:'desc',type:'rating'},
+      term:name, pagination:{offset:0,limit:36}, sort:{order:'desc',type:isProduce(name)?'relevance':'rating'},
       storeCode:store.code,storeType:store.type,catalogType:'1',includeAdultGoods:false,
     });
     const confidence = p => {const r=p.ratings;return r?.rating ? (r.rating*(r.scoresCount??0)+4.3*30)/((r.scoresCount??0)+30) : -1;};
-    const candidates=(data.items ?? []).filter(p=>matchesIngredient(name,p.name) && Number(p.quantity ?? 0)>0).sort((a,b)=>confidence(b)-confidence(a)).slice(0,18);
+    const candidates=(data.items ?? []).filter(p=>!p.isForAdults && matchesIngredient(name,p.name) && Number(p.quantity ?? 0)>0).sort((a,b)=>confidence(b)-confidence(a)).slice(0,18);
     const products=[];
     // At most three simultaneous public detail requests. A failed detail is omitted.
     let cursor=0;
@@ -145,13 +118,20 @@ export async function getProducts({city,storeCode,name}) {
         try {
           const detail=await request(`/v2/goods/${encodeURIComponent(item.id)}/stores/${store.code}?storetype=${store.type}&catalogtype=1`);
           const product=parseProduct(detail,item,store);
-          if(product && matchesIngredient(name,product.name)) products.push(product);
+          if(product?.inStock && product.price!==null && matchesIngredient(name,product.name)) products.push(product);
         } catch { /* No fabricated fallback */ }
       }
     }));
     const ranked=rankBrands(products);
+    // Fresh produce is sometimes sold loose without a declared brand.
+    // Show one unbranded option only when no branded produce matches.
+    if(!ranked.length && isProduce(name) && products.length) {
+      ranked.push(products.sort((a,b)=>candidates.findIndex(i=>String(i.id)===a.sku)-candidates.findIndex(i=>String(i.id)===b.sku))[0]);
+    }
     return {products:ranked,store,updatedAt:new Date().toISOString(),source:ORIGIN,
-      message:ranked.length?'':'Подходящие товары с подтверждённой маркой и упаковкой не найдены. Можно открыть поиск Магнита.'};
+      message:ranked.length?'':/^(?:корень )?имбир[ья](?: свежий)?$/i.test(name.trim())
+        ?'Свежий корень имбиря не найден. Попробуйте другой магазин или оставьте имбирь в списке для покупки вручную.'
+        :'Подходящие товары с подтверждённой маркой и упаковкой не найдены. Можно открыть поиск Магнита.'};
   });
 }
 

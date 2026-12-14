@@ -6,6 +6,12 @@ import type {ShoppingItem} from './types';
 const product={sku:'12345',name:'Молоко 930мл',brand:'Марка',price:99,packSize:930,packUnit:'мл' as const,kind:'pack' as const,url:'https://magnit.ru/product/12345',rating:4.8,reviewCount:30,inStock:true,updatedAt:new Date().toISOString(),city:'Ульяновск',storeCode:'997309'};
 const item:ShoppingItem={id:'a',name:'молоко',quantity:100,unit:'мл',category:'dairy',checked:false,haveAtHome:false,manual:true,recipeRefs:[],selectedProduct:product};
 describe('пакет переноса в Магнит',()=>{
+  it.each(['Средство для мытья посуды с имбирём 450мл','Печенье имбирное 240г','Имбирь маринованный 200г'])('исключает прежний ошибочный выбор %s из копирования и переноса',name=>{
+    const saved={...item,name:'имбирь',quantity:10,unit:'г',selectedProduct:{...product,name}};
+    expect(transferQuantity(saved,'Ульяновск','997309')).toBeNull();
+    expect(orderText([saved],'Ульяновск','997309')).not.toContain(product.url);
+    expect(()=>buildMagnitTransfer([saved],'Ульяновск','997309')).toThrow('Выберите товар');
+  });
   it('сохраняет выбранный товар после 15 минут, без устаревшей цены',()=>{
     const selectedProduct={...product,updatedAt:new Date(Date.now()-900001).toISOString()};
     const stale={...item,selectedProduct};
